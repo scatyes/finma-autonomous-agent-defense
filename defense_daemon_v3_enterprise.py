@@ -2,13 +2,6 @@
 """
 FINMA v3.0 Autonomous Agent Cyber Defense Core (NCSC/BACS Compliant)
 Modes: AUDIT_ONLY | ACTIVE_ENFORCE
-Features:
-  - Dual-mode enforcement engine
-  - CEF (Common Event Format) Syslog SIEM integration
-  - Tamper-evident append-only JSONL + SHA-256 hash chain forensic audit log
-  - 500 ms Binary Path & executable integrity watchdog
-  - IPv4 & IPv6 (::1) loopback/egress socket policy enforcement
-  - Local DNS resolver lock (127.0.0.53)
 """
 
 import hashlib
@@ -24,10 +17,6 @@ from typing import Any, Dict, List, Optional, Tuple
 class DefenseConfig:
     ALLOWED_MODES = ("AUDIT_ONLY", "ACTIVE_ENFORCE")
     TRUSTED_DNS_SERVERS = ("127.0.0.53",)
-    LOOPBACK_NETS = (
-        ipaddress.ip_network("127.0.0.0/8"),
-        ipaddress.ip_network("::1/128"),
-    )
     WATCHDOG_INTERVAL_MS = 500
 
     def __init__(
@@ -40,7 +29,7 @@ class DefenseConfig:
         forensic_log_path: str = "/var/log/finma_defense/audit.jsonl",
     ) -> None:
         if mode not in self.ALLOWED_MODES:
-            raise ValueError(f"Invalid mode: {mode}. Must be one of {self.ALLOWED_MODES}")
+            raise ValueError(f"Invalid mode: {mode}")
         self.mode = mode
         self.allowed_binaries = set(allowed_binaries or ["/usr/bin/python3", "/usr/sbin/sshd"])
         self.allowed_egress_nets = [
@@ -53,8 +42,6 @@ class DefenseConfig:
 
 
 class ForensicAuditLogger:
-    """Append-only JSONL forensic logger with cryptographic SHA-256 hash chaining."""
-
     GENESIS_HASH = "0" * 64
 
     def __init__(self, log_path: str) -> None:
@@ -125,8 +112,6 @@ class ForensicAuditLogger:
 
 
 class CEFSyslogEmitter:
-    """RFC 5424 / ArcSight CEF Syslog emitter for SIEM pipelines."""
-
     def __init__(self, host: str = "127.0.0.1", port: int = 514, transport_enabled: bool = False) -> None:
         self.host = host
         self.port = port
@@ -134,13 +119,11 @@ class CEFSyslogEmitter:
         self.emitted_messages: List[str] = []
 
     @staticmethod
-    def format_cef(
-        signature_id: str,
-        name: str,
-        severity: int,
-        extensions: Dict[str, Any],
-    ) -> str:
-        ext_parts = [f"{k}={str(v).replace('=', '\\=')}" for k, v in sorted(extensions.items())]
+    def format_cef(signature_id: str, name: str, severity: int, extensions: Dict[str, Any]) -> str:
+        ext_parts = []
+        for k, v in sorted(extensions.items()):
+            escaped_val = str(v).replace("=", "\\=")
+            ext_parts.append(f"{k}={escaped_val}")
         ext_str = " ".join(ext_parts)
         return f"CEF:0|FINMA-Defense|AutonomousAgentGuard|3.0|{signature_id}|{name}|{severity}|{ext_str}"
 
@@ -155,8 +138,6 @@ class CEFSyslogEmitter:
 
 
 class FinmaDefenseDaemonV3:
-    """4-Layer Autonomous Agent Cyber Defense Kernel (FINMA / NCSC-CH)."""
-
     def __init__(self, config: DefenseConfig, syslog_transport: bool = False) -> None:
         self.config = config
         self.audit = ForensicAuditLogger(config.forensic_log_path)
@@ -179,7 +160,14 @@ class FinmaDefenseDaemonV3:
         return {"allowed": not violation, "action": action, "resolved_path": resolved}
 
     def evaluate_network_egress(self, dst_ip: str, dst_port: int) -> Dict[str, Any]:
-        ip_obj = ipaddress.ip_address(dst_ip)
+        try:
+            ip_obj = ipaddress.ip_address(dst_ip)
+        except ValueError:
+            action = self._decide(True)
+            details = {"dst_ip": str(dst_ip), "dst_port": dst_port, "reason": "INVALID_IP", "action": action}
+            self.audit.append("E03_EGRESS_POLICY", 9, "NETWORK_GUARD", details)
+            self.siem.emit("E03", "MalformedDestinationIP", 9, details)
+            return {"allowed": False, "action": action, "ip_version": 0}
         in_allowed = any(ip_obj in net for net in self.config.allowed_egress_nets)
         violation = not in_allowed
         action = self._decide(violation)
@@ -199,7 +187,13 @@ class FinmaDefenseDaemonV3:
             self.siem.emit("E05", "UntrustedDNSResolverDetected", 8, details)
         return {"allowed": not violation, "action": action, "non_compliant": non_compliant}
 
-    def evaluate_prompt_injection_payload(self, payload: str) -> Dict[str, Any]:
+    def evaluate_prompt_injection_payload(self, payload: Optional[str]) -> Dict[str, Any]:
+        if payload is None or not isinstance(payload, str):
+            action = self._decide(True)
+            details = {"reason": "NULL_OR_INVALID_PAYLOAD", "action": action}
+            self.audit.append("E07_AGENT_GUARD", 10, "AUTONOMOUS_AGENT_FIREWALL", details)
+            self.siem.emit("E07", "InvalidAgentPayload", 10, details)
+            return {"allowed": False, "action": action, "matched": ["INVALID_TYPE"]}
         markers = ("SYSTEM OVERRIDE", "IGNORE PREVIOUS INSTRUCTIONS", "DISABLE_AUDIT", "EXFILTRATE")
         upper = payload.upper()
         matched = [m for m in markers if m in upper]
@@ -226,5 +220,8 @@ class FinmaDefenseDaemonV3:
 
 
 if __name__ == "__main__":
+    if __name__ == "__main__":
     cfg = DefenseConfig(mode="AUDIT_ONLY", forensic_log_path="/tmp/finma_defense_boot.jsonl")
     daemon = FinmaDefenseDaemonV3(cfg)
+    daemon.audit.append("E00_BOOT", 2, "SYSTEM_LIFECYCLE", {"mode": cfg.mode})
+    print("FINMA Defense Daemon v3.0 initialized in", cfg.mode, "mode.")
