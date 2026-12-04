@@ -1,0 +1,20 @@
+[Unit]
+Description=FINMA v3.0 Autonomous Agent Cyber Defense Daemon (NCSC-CH Compliant)
+After=network-online.target systemd-resolved.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /opt/finma-defense/defense_daemon_v3_enterprise.py
+Restart=always
+RestartSec=2
+OOMScoreAdjust=-1000
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+ReadWritePaths=/var/log/finma_defense
+
+[Install]
+WantedBy=multi-user.target
