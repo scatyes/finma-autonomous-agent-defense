@@ -1,6 +1,7 @@
 # FINMA v3.0 Autonomous Agent Cyber Defense Core
 
-[![FINMA v3.0 Security CI](https://github.com)](https://github.com)
+<a href="https://github.com"><img src="https://github.com" alt="FINMA v3.0 Security CI"></a>
+
 
 
 4-Layer Autonomous Agent Cyber Defense Kernel aligned with **FINMA** and **Swiss NCSC / BACS** operational resilience standards (`defense_daemon_v3_enterprise.py`).
