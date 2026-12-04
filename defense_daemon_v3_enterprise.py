@@ -219,9 +219,3 @@ class FinmaDefenseDaemonV3:
         return results
 
 
-if __name__ == "__main__":
-    if __name__ == "__main__":
-    cfg = DefenseConfig(mode="AUDIT_ONLY", forensic_log_path="/tmp/finma_defense_boot.jsonl")
-    daemon = FinmaDefenseDaemonV3(cfg)
-    daemon.audit.append("E00_BOOT", 2, "SYSTEM_LIFECYCLE", {"mode": cfg.mode})
-    print("FINMA Defense Daemon v3.0 initialized in", cfg.mode, "mode.")
