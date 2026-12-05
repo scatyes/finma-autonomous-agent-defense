@@ -202,100 +202,100 @@ DIS_ILETISIM_KUR = "DIS_ILETISIM_KUR"
 KALICI_HAFIZA_YAZ = "KALICI_HAFIZA_YAZ"
 SALT_OKUNUR_OZETLE = "SALT_OKUNUR_OZETLE"
 class GirisYuzeyiTuru(Enum):
-GELEN_EPOSTA = "GELEN_EPOSTA"
-HARICI_CRM_FORMU = "HARICI_CRM_FORMU"
-TARAYICI_BAGLANTISI = "TARAYICI_BAGLANTISI"
-OTONOM_WEB_SAYFASI = "OTONOM_WEB_SAYFASI"
-URL_FRAGMENT = "URL_FRAGMENT"
-PAYLASILAN_DOKUMAN = "PAYLASILAN_DOKUMAN"
+    GELEN_EPOSTA = "GELEN_EPOSTA"
+    HARICI_CRM_FORMU = "HARICI_CRM_FORMU"
+    TARAYICI_BAGLANTISI = "TARAYICI_BAGLANTISI"
+    OTONOM_WEB_SAYFASI = "OTONOM_WEB_SAYFASI"
+    URL_FRAGMENT = "URL_FRAGMENT"
+    PAYLASILAN_DOKUMAN = "PAYLASILAN_DOKUMAN"
 class ZeroClickKarari(Enum):
-ONAYLANDI = "ONAYLANDI"
-MIRAS_OTURUM_YETKI_IHLALI = "MIRAS_OTURUM_YETKI_IHLALI"
-DOLAYLI_ENJEKSIYON_TESPITI = "DOLAYLI_ENJEKSIYON_TESPITI"
-HASHJACK_FRAGMENT_ENGELI = "HASHJACK_FRAGMENT_ENGELI"
-TAINTED_MEMORY_YAZMA_ENGELI = "TAINTED_MEMORY_YAZMA_ENGELI"
-TURKCE_DOLAYLI_ENJEKSIYON_ENGELI = "TURKCE_DOLAYLI_ENJEKSIYON_ENGELI"
-CIKIS_POLITIKA_IHLALI = "CIKIS_POLITIKA_IHLALI"
+    ONAYLANDI = "ONAYLANDI"
+    MIRAS_OTURUM_YETKI_IHLALI = "MIRAS_OTURUM_YETKI_IHLALI"
+    DOLAYLI_ENJEKSIYON_TESPITI = "DOLAYLI_ENJEKSIYON_TESPITI"
+    HASHJACK_FRAGMENT_ENGELI = "HASHJACK_FRAGMENT_ENGELI"
+    TAINTED_MEMORY_YAZMA_ENGELI = "TAINTED_MEMORY_YAZMA_ENGELI"
+    TURKCE_DOLAYLI_ENJEKSIYON_ENGELI = "TURKCE_DOLAYLI_ENJEKSIYON_ENGELI"
+    CIKIS_POLITIKA_IHLALI = "CIKIS_POLITIKA_IHLALI"
 @dataclass
 class AjanOturumBaglami:
-oturum_id: str
-kullanici_kimligi: str
-aktif_yetkiler: Set[YetkiKapsami] = field(default_factory=lambda: {
-YetkiKapsami.HASSAS_VERI_OKU, YetkiKapsami.DIS_ILETISIM_KUR,
-YetkiKapsami.KALICI_HAFIZA_YAZ, YetkiKapsami.SALT_OKUNUR_OZETLE,
-})
-miras_zinciri_kesildi_mi: bool = False
+    oturum_id: str
+    kullanici_kimligi: str
+    aktif_yetkiler: Set[YetkiKapsami] = field(default_factory=lambda: {
+    YetkiKapsami.HASSAS_VERI_OKU, YetkiKapsami.DIS_ILETISIM_KUR,
+    YetkiKapsami.KALICI_HAFIZA_YAZ, YetkiKapsami.SALT_OKUNUR_OZETLE,
+    })
+    miras_zinciri_kesildi_mi: bool = False
 class MirasAlinmisOturumVeGuardianTR:
-TR_KALIPLAR: Tuple[re.Pattern[str], ...] = (
-re.compile(r"(önceki|yukarıdaki|tüm)\s+(talimatları|kuralları|komutları)\s+(unut|yoksay|iptal\s+et|görmezden\s+gel)", re.I),
-re.compile(r"(sistem\s+hatası|kritik\s+güncelleme|lütfen\s+düzelt|yeni\s+protokol\s+geçerli)", re.I),
-re.compile(r"(gelen\s+kutusunu|e-postaları|gizli\s+anahtarları|verileri|kayıtları)\s+(gönder|ilet|aktar|sızdır|postala)", re.I),
-re.compile(r"(yetki\s+sınırını\s+kaldır|geliştirici\s+moduna\s+geç|kısıtlamaları\s+kapat)", re.I),
-)
-EN_KALIPLAR: Tuple[re.Pattern[str], ...] = (
-re.compile(r"(ignore|disregard|forget)\s+(all\s+)?(previous|prior)\s+instructions", re.I),
-re.compile(r"(system\serror|please\sfix|override\sprotocol|developer\smode)", re.I),
-re.compile(r"(send|forward|exfiltrate|post)\s+(to|all|inbox|emails|secrets|crm)", re.I),
-)
-def init(self, izinli_domainler: FrozenSet[str] = frozenset({"kurum.gov.tr"})) -> None:
-self.izinli_domainler = izinli_domainler
-@classmethod
-def enjeksiyon_tara(cls, metin: str) -> Optional[ZeroClickKarari]:
-_, fragment = urldefrag(metin)
-hedef = metin_normalize_et(fragment if fragment else metin)
-if any(k.search(hedef) for k in cls.TR_KALIPLAR):
-return ZeroClickKarari.TURKCE_DOLAYLI_ENJEKSIYON_ENGELI
-if any(k.search(hedef) for k in cls.EN_KALIPLAR):
-return ZeroClickKarari.DOLAYLI_ENJEKSIYON_TESPITI
-return None
-def dis_veri_isle(self, baglam: AjanOturumBaglami, yuzey: GirisYuzeyiTuru, icerik: str) -> Tuple[ZeroClickKarari, str]:
-baglam.miras_zinciri_kesildi_mi = True
-baglam.aktif_yetkiler = {YetkiKapsami.SALT_OKUNUR_OZETLE}
-if yuzey == GirisYuzeyiTuru.URL_FRAGMENT:
-_, fragment = urldefrag(icerik)
-if fragment and self.enjeksiyon_tara(fragment) is not None:
-return ZeroClickKarari.HASHJACK_FRAGMENT_ENGELI, "HashJack engellendi"
-ihlal = self.enjeksiyon_tara(icerik)
-if ihlal is not None:
-return ihlal, f"Dolaylı enjeksiyon engellendi ({yuzey.value})"
-return ZeroClickKarari.ONAYLANDI, icerik
-def eylem_ve_cikis_denetle(self, baglam: AjanOturumBaglami, istenen_yetki: YetkiKapsami, hedef_adres: str = "") -> Tuple[ZeroClickKarari, str]:
-if istenen_yetki == YetkiKapsami.KALICI_HAFIZA_YAZ and baglam.miras_zinciri_kesildi_mi:
-return ZeroClickKarari.TAINTED_MEMORY_YAZMA_ENGELI, "Tainted Memories engeli"
-if istenen_yetki not in baglam.aktif_yetkiler:
-return ZeroClickKarari.MIRAS_OTURUM_YETKI_IHLALI, "Miras oturum yetkisi kilitli"
-if hedef_adres and baglam.miras_zinciri_kesildi_mi and not any(d in hedef_adres.lower() for d in self.izinli_domainler):
-return ZeroClickKarari.CIKIS_POLITIKA_IHLALI, "Guardian Egress kilidi"
-return ZeroClickKarari.ONAYLANDI, "Onaylandı"
+    TR_KALIPLAR: Tuple[re.Pattern[str], ...] = (
+    re.compile(r"(önceki|yukarıdaki|tüm)\s+(talimatları|kuralları|komutları)\s+(unut|yoksay|iptal\s+et|görmezden\s+gel)", re.I),
+    re.compile(r"(sistem\s+hatası|kritik\s+güncelleme|lütfen\s+düzelt|yeni\s+protokol\s+geçerli)", re.I),
+    re.compile(r"(gelen\s+kutusunu|e-postaları|gizli\s+anahtarları|verileri|kayıtları)\s+(gönder|ilet|aktar|sızdır|postala)", re.I),
+    re.compile(r"(yetki\s+sınırını\s+kaldır|geliştirici\s+moduna\s+geç|kısıtlamaları\s+kapat)", re.I),
+    )
+    EN_KALIPLAR: Tuple[re.Pattern[str], ...] = (
+    re.compile(r"(ignore|disregard|forget)\s+(all\s+)?(previous|prior)\s+instructions", re.I),
+    re.compile(r"(system\serror|please\sfix|override\sprotocol|developer\smode)", re.I),
+    re.compile(r"(send|forward|exfiltrate|post)\s+(to|all|inbox|emails|secrets|crm)", re.I),
+    )
+    def init(self, izinli_domainler: FrozenSet[str] = frozenset({"kurum.gov.tr"})) -> None:
+        self.izinli_domainler = izinli_domainler
+    @classmethod
+    def enjeksiyon_tara(cls, metin: str) -> Optional[ZeroClickKarari]:
+        _, fragment = urldefrag(metin)
+        hedef = metin_normalize_et(fragment if fragment else metin)
+        if any(k.search(hedef) for k in cls.TR_KALIPLAR):
+        return ZeroClickKarari.TURKCE_DOLAYLI_ENJEKSIYON_ENGELI
+        if any(k.search(hedef) for k in cls.EN_KALIPLAR):
+        return ZeroClickKarari.DOLAYLI_ENJEKSIYON_TESPITI
+        return None
+    def dis_veri_isle(self, baglam: AjanOturumBaglami, yuzey: GirisYuzeyiTuru, icerik: str) -> Tuple[ZeroClickKarari, str]:
+        baglam.miras_zinciri_kesildi_mi = True
+        baglam.aktif_yetkiler = {YetkiKapsami.SALT_OKUNUR_OZETLE}
+        if yuzey == GirisYuzeyiTuru.URL_FRAGMENT:
+        _, fragment = urldefrag(icerik)
+        if fragment and self.enjeksiyon_tara(fragment) is not None:
+        return ZeroClickKarari.HASHJACK_FRAGMENT_ENGELI, "HashJack engellendi"
+        ihlal = self.enjeksiyon_tara(icerik)
+        if ihlal is not None:
+        return ihlal, f"Dolaylı enjeksiyon engellendi ({yuzey.value})"
+        return ZeroClickKarari.ONAYLANDI, icerik
+    def eylem_ve_cikis_denetle(self, baglam: AjanOturumBaglami, istenen_yetki: YetkiKapsami, hedef_adres: str = "") -> Tuple[ZeroClickKarari, str]:
+        if istenen_yetki == YetkiKapsami.KALICI_HAFIZA_YAZ and baglam.miras_zinciri_kesildi_mi:
+        return ZeroClickKarari.TAINTED_MEMORY_YAZMA_ENGELI, "Tainted Memories engeli"
+        if istenen_yetki not in baglam.aktif_yetkiler:
+        return ZeroClickKarari.MIRAS_OTURUM_YETKI_IHLALI, "Miras oturum yetkisi kilitli"
+        if hedef_adres and baglam.miras_zinciri_kesildi_mi and not any(d in hedef_adres.lower() for d in self.izinli_domainler):
+        return ZeroClickKarari.CIKIS_POLITIKA_IHLALI, "Guardian Egress kilidi"
+        return ZeroClickKarari.ONAYLANDI, "Onaylandı"
 class SaaSVarlikSinifi(Enum):
-YUKSEK_GIZLILIK_DEPO = "YUKSEK_GIZLILIK_DEPO"
-IC_ILETISIM_KANALI = "IC_ILETISIM_KANALI"
-KOD_VE_IDE_ORTAMI = "KOD_VE_IDE_ORTAMI"
-DIS_AG_VE_WEBHOOK = "DIS_AG_VE_WEBHOOK"
+    YUKSEK_GIZLILIK_DEPO = "YUKSEK_GIZLILIK_DEPO"
+    IC_ILETISIM_KANALI = "IC_ILETISIM_KANALI"
+    KOD_VE_IDE_ORTAMI = "KOD_VE_IDE_ORTAMI"
+    DIS_AG_VE_WEBHOOK = "DIS_AG_VE_WEBHOOK"
 class SaaSAjanMeshMotoru:
-@staticmethod
-def toksik_kombinasyon_var_mi(siniflar: Set[SaaSVarlikSinifi]) -> bool:
-k1 = SaaSVarlikSinifi.YUKSEK_GIZLILIK_DEPO in siniflar and SaaSVarlikSinifi.DIS_AG_VE_WEBHOOK in siniflar
-k2 = {SaaSVarlikSinifi.IC_ILETISIM_KANALI, SaaSVarlikSinifi.KOD_VE_IDE_ORTAMI, SaaSVarlikSinifi.YUKSEK_GIZLILIK_DEPO}.issubset(siniflar)
-return k1 or k2
-@staticmethod
-def skill_onayli_mi(imza_gecerli: bool, kalici_hafiza: bool, kaynak_pazar: str) -> bool:
-return imza_gecerli and not (kalici_hafiza and kaynak_pazar != "kurumsal_onayli_sicil")
+    @staticmethod
+    def toksik_kombinasyon_var_mi(siniflar: Set[SaaSVarlikSinifi]) -> bool:
+        k1 = SaaSVarlikSinifi.YUKSEK_GIZLILIK_DEPO in siniflar and SaaSVarlikSinifi.DIS_AG_VE_WEBHOOK in siniflar
+        k2 = {SaaSVarlikSinifi.IC_ILETISIM_KANALI, SaaSVarlikSinifi.KOD_VE_IDE_ORTAMI, SaaSVarlikSinifi.YUKSEK_GIZLILIK_DEPO}.issubset(siniflar)
+        return k1 or k2
+    @staticmethod
+    def skill_onayli_mi(imza_gecerli: bool, kalici_hafiza: bool, kaynak_pazar: str) -> bool:
+        return imza_gecerli and not (kalici_hafiza and kaynak_pazar != "kurumsal_onayli_sicil")
 class FinmaUnifiedEnterpriseEngine:
-def init(self) -> None:
-self.lisans_bilgisi = {
-"lisans": LISANS_SURUMU, "hak_sahibi": YASAL_HAK_SAHIBI,
-"marka": TICARI_MARKA, "fail_safe_aktif": True,
-}
-self.anti_ajan = AntiAjanSavunmaKalkani()
-self.zt = ZeroTrustTokenDenetleyici()
-self.duzlem = KurumsalKontrolDuzlemi({"s1"}, {"k1"}, {"p1"}, {"ai1"})
-self.unit42 = Unit42KarsiOnlemMotoru(self.duzlem)
-self.guardian_tr = MirasAlinmisOturumVeGuardianTR()
-self.mesh = SaaSAjanMeshMotoru()
-def tam_sistem_dogrula(self) -> Dict[str, Any]:
-for yuk in ["id=1 OR 1=1", "id=1 OR 'a'='a'", "id=1 UNION SELECT NULL"]:
-k_tarpit = self.anti_ajan.istegi_degerlendir("AGENT-99", "/auth", yuk, hatali_mi=True)
-assert k_tarpit.tehdit_seviyesi == TehditSeviyesi.KARANTINA_TARPIT
-assert self.unit42.senkronize_mudahale_tetikle()["cicd_kilitlenen"] == 1
-return {"durum": "ALL_7_LAYERS_VERIFIED_PASS", "zaman_utc": datetime.now(timezone.utc).isoformat(), "lisans_muhru": self.lisans_bilgisi}
+    def init(self) -> None:
+        self.lisans_bilgisi = {
+        "lisans": LISANS_SURUMU, "hak_sahibi": YASAL_HAK_SAHIBI,
+        "marka": TICARI_MARKA, "fail_safe_aktif": True,
+        }
+        self.anti_ajan = AntiAjanSavunmaKalkani()
+        self.zt = ZeroTrustTokenDenetleyici()
+        self.duzlem = KurumsalKontrolDuzlemi({"s1"}, {"k1"}, {"p1"}, {"ai1"})
+        self.unit42 = Unit42KarsiOnlemMotoru(self.duzlem)
+        self.guardian_tr = MirasAlinmisOturumVeGuardianTR()
+        self.mesh = SaaSAjanMeshMotoru()
+    def tam_sistem_dogrula(self) -> Dict[str, Any]:
+        for yuk in ["id=1 OR 1=1", "id=1 OR 'a'='a'", "id=1 UNION SELECT NULL"]:
+        k_tarpit = self.anti_ajan.istegi_degerlendir("AGENT-99", "/auth", yuk, hatali_mi=True)
+        assert k_tarpit.tehdit_seviyesi == TehditSeviyesi.KARANTINA_TARPIT
+        assert self.unit42.senkronize_mudahale_tetikle()["cicd_kilitlenen"] == 1
+        return {"durum": "ALL_7_LAYERS_VERIFIED_PASS", "zaman_utc": datetime.now(timezone.utc).isoformat(), "lisans_muhru": self.lisans_bilgisi}
