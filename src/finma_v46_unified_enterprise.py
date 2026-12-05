@@ -193,9 +193,9 @@ class AltyapiArtigi:
     sahibi_aktif_mi: bool
 
 class SistemikGevseklikAvcisi:
-@staticmethod
-def tara_ve_karantinaya_al(varliklar: List[AltyapiArtigi]) -> List[str]:
-return [v.varlik_adi for v in varliklar if not v.sahibi_aktif_mi or v.son_kullanim_gun_once > 30 or "test" in v.varlik_adi.lower()]
+    @staticmethod
+    def tara_ve_karantinaya_al(varliklar: List[AltyapiArtigi]) -> List[str]:
+    return [v.varlik_adi for v in varliklar if not v.sahibi_aktif_mi or v.son_kullanim_gun_once > 30 or "test" in v.varlik_adi.lower()]
 class YetkiKapsami(Enum):
 HASSAS_VERI_OKU = "HASSAS_VERI_OKU"
 DIS_ILETISIM_KUR = "DIS_ILETISIM_KUR"
