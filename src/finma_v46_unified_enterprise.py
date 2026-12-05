@@ -1,3 +1,8 @@
+$env:PYTHONPATH = "src"
+python -m pytest -v tests\test_finma_v46_15_suite.py
+git add .
+git commit -m "feat(security): upgrade FINMA to v4.6-Enterprise-Unified with 15/15 pytest suite"
+git push origin main
 # -*- coding: utf-8 -*-
 """
 SPDX-License-Identifier: LicenseRef-Proprietary-IP-v6.1-SIL
