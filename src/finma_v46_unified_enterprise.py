@@ -42,7 +42,7 @@ class SifirSizintiMaskeleyici:
 class AntiAjanSavunmaKalkani:
     MUTASYON_BENZERLIK_ESIGI = 0.68
     TUZAK_YEMLERI = ('legacy_soap=/internal/v0/wsdl', 'deprecated=X-Bypass-V1', 'sql=sqlite_ro')
-    def __init__(self) -> None:
+    def __init__(self, key: Optional[str] = None) -> None:
         self._anahtar = (key or secrets.token_hex(32)).encode('utf-8')
         self._profiller: Dict[str, AjanOturumProfili] = {}
     def istegi_degerlendir(self, cid: str, yol: str, payload: str, hatali_mi: bool = False) -> KalkanKarari:
@@ -63,7 +63,7 @@ class SavunmaKararTuru(Enum):
     EDR_SUREC_IZOLASYONU = 'EDR_SUREC_IZOLASYONU'
     SIR_HIJYENI_IHLALI = 'SIR_HIJYENI_IHLALI'
 class ZeroTrustTokenDenetleyici:
-    def __init__(self) -> None:
+    def __init__(self, key: Optional[str] = None) -> None: self._anahtar = (key or secrets.token_hex(32)).encode('utf-8')
     def token_uret(self, sub: str, scopes: List[str], ttl: int = 300) -> str:
         h = base64.urlsafe_b64encode(json.dumps({'sub': sub, 'scopes': scopes, 'exp': time.time() + ttl}).encode()).decode()
         return f'{h}.{hmac.new(self._anahtar, h.encode(), hashlib.sha256).hexdigest()}'
@@ -99,7 +99,7 @@ class KurumsalKontrolDuzlemi:
     aktif_cicd_hatlari: Set[str] = field(default_factory=set)
     aktif_ai_uc_noktalari: Set[str] = field(default_factory=set)
 class Unit42KarsiOnlemMotoru:
-    def __init__(self) -> None:
+    def __init__(self, duzlem: KurumsalKontrolDuzlemi) -> None:
         self.duzlem = duzlem
         self._m: Dict[str, Set[str]] = {}
     def ai_uc_nokta_denetle(self, h: str, m: str, tok: int) -> MudahalDurumu:
