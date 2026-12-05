@@ -1,6 +1,4 @@
-
 -- coding: utf-8 --
-
 from finma_v46_unified_enterprise import *
 def test_01_lisans_ve_fikri_mulkiyet_muhru():
 m = FinmaUnifiedEnterpriseEngine()

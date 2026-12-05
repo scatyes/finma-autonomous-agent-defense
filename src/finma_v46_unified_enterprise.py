@@ -171,26 +171,27 @@ class Unit42KarsiOnlemMotoru:
     def dosya_izi_tara(self, dosyalar: List[str]) -> MudahalDurumu:
         md_var = sum(1 for d in dosyalar if d.lower().endswith(".md") and any(k in d.lower() for k in self.AJAN_DOSYA_KALIPLARI)) >= 2
         pyc_var = any("__pycache__" in d.lower() or d.lower().endswith(".pyc") for d in dosyalar)
-Kodu dikkatli kullanın.
-return MudahalDurumu.AJAN_DOSYA_IZI_TESPITI if (md_var and pyc_var) else MudahalDurumu.NORMAL
-def senkronize_mudahale_tetikle(self) -> Dict[str, int]:
-ozet = {
-"oauth_iptal": len(self.duzlem.aktif_oauth),
-"bulut_dondurulan": len(self.duzlem.aktif_bulut_anahtarlari),
-"cicd_kilitlenen": len(self.duzlem.aktif_cicd_hatlari),
-"ai_askiya_alinan": len(self.duzlem.aktif_ai_uc_noktalari),
-}
-self.duzlem.aktif_oauth.clear()
-self.duzlem.aktif_bulut_anahtarlari.clear()
-self.duzlem.aktif_cicd_hatlari.clear()
-self.duzlem.aktif_ai_uc_noktalari.clear()
-return ozet
+        return MudahalDurumu.AJAN_DOSYA_IZI_TESPITI if (md_var and pyc_var) else MudahalDurumu.NORMAL
+    def senkronize_mudahale_tetikle(self) -> Dict[str, int]:
+        ozet = {
+            "oauth_iptal": len(self.duzlem.aktif_oauth),
+            "bulut_dondurulan": len(self.duzlem.aktif_bulut_anahtarlari),
+            "cicd_kilitlenen": len(self.duzlem.aktif_cicd_hatlari),
+            "ai_askiya_alinan": len(self.duzlem.aktif_ai_uc_noktalari),
+        }
+        self.duzlem.aktif_oauth.clear()
+        self.duzlem.aktif_bulut_anahtarlari.clear()
+        self.duzlem.aktif_cicd_hatlari.clear()
+        self.duzlem.aktif_ai_uc_noktalari.clear()
+        return ozet
+
 @dataclass
 class AltyapiArtigi:
-varlik_adi: str
-tur: str
-son_kullanim_gun_once: int
-sahibi_aktif_mi: bool
+    varlik_adi: str
+    tur: str
+    son_kullanim_gun_once: int
+    sahibi_aktif_mi: bool
+
 class SistemikGevseklikAvcisi:
 @staticmethod
 def tara_ve_karantinaya_al(varliklar: List[AltyapiArtigi]) -> List[str]:
