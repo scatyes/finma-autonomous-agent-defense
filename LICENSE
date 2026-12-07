@@ -1,11 +1,31 @@
 ================================================================================
-TİCARİ VE FİKRİ MÜLKİYET LİSANS SÖZLEŞMESİ (PROPRIETARY IP LICENSE)
+TİCARİ VE FİKRİ MÜLKİYET LİSANS SÖZLEŞMESİ (PROPRIETARY IP LICENCE)
 ================================================================================
 PROJE ADI        : FINMA v4.6 Ajanik Yapay Zekâ Güvenlik Duvarı & MCP Proxy
 YASAL HAK SAHİBİ : Engin KALFA (Türkiye Cumhuriyeti)
 TİCARİ MARKA     : Epistemik Aksiyoloji Küratörü
-UYGULANACAK HUKUK: Türkiye Cumhuriyeti Kanunları (5846 Sayılı FSEK & 6769 Sayılı SMK)
+TARİH            : 07 Aralık 2026
+UYGULANACAK HUKUK: Türkiye Cumhuriyeti Kanunları (5846 Sayılı FSEK & 6769 Sayılı SMK) ve Uluslararası Sözleşmeler
 
-Hak sahibi Engin KALFA'nın yazılı ticari lisans sözleşmesi olmaksızın kısmen
-veya tamamen kopyalanması, değiştirilmesi ve dağıtılması yasaktır.
+1. YASAL MÜLKİYET VE ESER SAHİPLİĞİ BEYANI:
+Bu depo ve dokümantasyon kapsamındaki;
+- Ajanik yapay zekâ güvenlik duvarı çekirdeği ve politika denetim motoru,
+- Model Context Protocol (MCP) Proxy yönlendirme ve filtreleme katmanları,
+- Tehdit algılama kuralları, prompt enjeksiyonu savunma modelleri ve kaynak kodları,
+5846 sayılı Fikir ve Sanat Eserleri Kanunu (FSEK) uyarınca "Bilgisayar Programı" niteliğinde 
+eser olup, tüm mali ve manevi hakları münhasıran Engin KALFA adlı gerçek kişiye aittir.
+
+2. KRİPTOGRAFİK DOĞRULAMA VE GÜVENLİK MİMARİSİ:
+Yazılımın kurumsal telemetri ve güvenlik denetim modülleri, hak sahibinin özel anahtarıyla 
+(Private Key) oluşturulan asimetrik dijital imza ile yetkilendirilir. Sistemin temel 
+güvenlik kilitleme (Fail-Safe) mekanizmaları hiçbir koşulda devre dışı bırakılamaz.
+
+3. KULLANIM KISITLAMALARI:
+Hak sahibi Engin KALFA'nın yazılı ve ıslak/elektronik imzalı ticari lisans sözleşmesi 
+olmaksızın; bu yazılım mimarisinin ve kaynak kodlarının kısmen veya tamamen kopyalanması, 
+değiştirilmesi, üçüncü taraflara devredilmesi, tersine mühendislik yapılması veya ticari/kurumsal 
+platformlara entegre edilmesi kesinlikle yasaktır.
+
+Access to this private repository is granted solely for confidential technical 
+evaluation and authorized collaboration purposes.
 ================================================================================
