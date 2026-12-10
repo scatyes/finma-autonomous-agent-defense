@@ -23,9 +23,9 @@ Multi-Layer Autonomous Agent Cyber Defense Kernel aligned with **FINMA** and **S
 
 ---
 
-## Automated Verification Matrix (120 / 120 Deterministic Tests)
+## Automated Verification Matrix (130 / 130 Deterministic Tests)
 
-All **120** deterministic security, anti-obfuscation, concurrency, and SLA tests run automatically across Python **3.10, 3.11, and 3.12**:
+All **130** deterministic security, anti-obfuscation, concurrency, and SLA tests run automatically across Python **3.10, 3.11, and 3.12**:
 
 | Suite | Coverage | Tests | Status |
 | :--- | :--- | :---: | :---: |
@@ -40,6 +40,7 @@ All **120** deterministic security, anti-obfuscation, concurrency, and SLA tests
 | **E86–E95** | SHA-256 forensic ledger tamper/deletion/reordering detection & SSRF egress guard | 10 | Verified |
 | **E96–E110** | IPv6 loopback SSRF block, CEF SIEM log sanitization & sliding-window rate limiter | 15 | Verified |
 | **E111–E120** | Filesystem `realpath` sandbox, null-byte/traversal block & SHA-256 binary whitelist | 10 | Verified |
+| **E121–E130** | Production hardening: LRU memory cap, 4 KB payload DoS limit, thread locks & JSONL ledger recovery | 10 | Verified |
 
 ---
 
