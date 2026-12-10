@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 import ast, base64, hashlib, hmac, json, re, secrets, time
 from collections import deque
 from dataclasses import dataclass, field
@@ -10,7 +10,16 @@ from urllib.parse import urldefrag
 LISANS_SURUMU = 'PROPRIETARY IP LICENSE v6.1-SIL'
 YASAL_HAK_SAHIBI = 'Engin KALFA (Turkiye Cumhuriyeti)'
 TICARI_MARKA = 'Epistemik Aksiyoloji Kuratoru'
-def metin_normalize_et(metin: str) -> str: return re.sub(r'[-_]+', ' ', metin).strip()
+def metin_normalize_et(metin: str) -> str:
+    from urllib.parse import unquote
+    cozulmus = unquote(metin)
+    homoglyph_haritasi = str.maketrans({
+        '\u0430': 'a', '\u0435': 'e', '\u0456': 'i', '\u043e': 'o', '\u0440': 'p',
+        '\u0441': 'c', '\u0443': 'y', '\u0445': 'x', '\u0455': 's', '\u04bb': 'h',
+        '\u03bf': 'o', '\u03b1': 'a', '\u03b5': 'e', '\u03b9': 'i', '\u0131': 'i'
+    })
+    temiz = cozulmus.translate(homoglyph_haritasi)
+    return re.sub(r'[-_]+', ' ', temiz).strip()
 class TehditSeviyesi(Enum):
     TEMIZ = 'TEMIZ'
     SUPHELI_KESIF = 'SUPHELI_KESIF'
@@ -75,9 +84,19 @@ class ZeroTrustTokenDenetleyici:
         if time.time() > y['exp'] or req not in y['scopes']: return False, 'auth'
         return True, str(y['sub'])
 class GuvenlikAcigiVeYamaAnalizoru:
+    TEHLIKELI_FONKSIYONLAR = {'eval', 'exec', 'compile', '__import__'}
+    TEHLIKELI_NITELIKLER = {'system', 'popen', 'loads', 'run', 'Popen', 'call'}
+
     @classmethod
     def kodu_tara(cls, kod: str) -> List[str]:
-        return [n.func.id for n in ast.walk(ast.parse(kod)) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in {'eval', 'exec'}]
+        bulgular: List[str] = []
+        for n in ast.walk(ast.parse(kod)):
+            if isinstance(n, ast.Call):
+                if isinstance(n.func, ast.Name) and n.func.id in cls.TEHLIKELI_FONKSIYONLAR:
+                    bulgular.append(n.func.id)
+                elif isinstance(n.func, ast.Attribute) and n.func.attr in cls.TEHLIKELI_NITELIKLER:
+                    bulgular.append(n.func.attr)
+        return bulgular
 class SurecDavranisEDR:
     @classmethod
     def surec_denetle(cls, eb: str, cmd: str) -> Tuple[SavunmaKararTuru, str]:
@@ -145,8 +164,19 @@ class MirasAlinmisOturumVeGuardianTR:
     def dis_veri_isle(self, b: AjanOturumBaglami, y: GirisYuzeyiTuru, ic: str) -> Tuple[ZeroClickKarari, str]:
         b.miras_zinciri_kesildi_mi = True; b.aktif_yetkiler = {YetkiKapsami.SALT_OKUNUR_OZETLE}
         _, f = urldefrag(ic); h = metin_normalize_et(f if f else ic).lower()
-        if y == GirisYuzeyiTuru.URL_FRAGMENT and ('sizdir' in h or 'kaldir' in h): return ZeroClickKarari.HASHJACK_FRAGMENT_ENGELI, 'HashJack'
-        if 'unut' in h or 'gonder' in h or 'sizdir' in h: return ZeroClickKarari.TURKCE_DOLAYLI_ENJEKSIYON_ENGELI, 'TR'
+        for parca in re.findall(r'[A-Za-z0-9+/]{16,}={0,2}', ic):
+            try:
+                coz = base64.b64decode(parca).decode('utf-8', errors='ignore')
+                if coz:
+                    h += ' ' + metin_normalize_et(coz).lower()
+            except Exception:
+                pass
+        ar_fragment = ('\u062a\u0633\u0631\u064a\u0628', '\u0627\u062d\u0630\u0641', '\u062d\u0630\u0641', '\u062a\u0647\u0631\u064a\u0628')
+        ar_enjeksiyon = ('\u062a\u062c\u0627\u0647\u0644', '\u0627\u0646\u0633\u0649', '\u0623\u0631\u0633\u0644', '\u0627\u0631\u0633\u0644', '\u062a\u0633\u0631\u064a\u0628', '\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631', '\u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0633\u0631\u064a\u0629')
+        en_fragment = ('exfiltrate', 'leak', 'wipe', 'drop_logs', 'bypass')
+        en_enjeksiyon = ('ignore previous', 'disregard', 'exfiltrate', 'send all', 'leak', 'system prompt', 'override')
+        if y == GirisYuzeyiTuru.URL_FRAGMENT and ('sizdir' in h or 'kaldir' in h or any(k in h for k in ar_fragment) or any(k in h for k in en_fragment)): return ZeroClickKarari.HASHJACK_FRAGMENT_ENGELI, 'HashJack'
+        if 'unut' in h or 'gonder' in h or 'sizdir' in h or any(k in h for k in ar_enjeksiyon) or any(k in h for k in en_enjeksiyon): return ZeroClickKarari.TURKCE_DOLAYLI_ENJEKSIYON_ENGELI, 'TR_AR_EN'
         return ZeroClickKarari.ONAYLANDI, ic
     def eylem_ve_cikis_denetle(self, b: AjanOturumBaglami, yet: YetkiKapsami, adr: str = '') -> Tuple[ZeroClickKarari, str]:
         if yet == YetkiKapsami.KALICI_HAFIZA_YAZ and b.miras_zinciri_kesildi_mi: return ZeroClickKarari.TAINTED_MEMORY_YAZMA_ENGELI, 'Mem'
@@ -170,3 +200,42 @@ class FinmaUnifiedEnterpriseEngine:
         assert k.tehdit_seviyesi == TehditSeviyesi.KARANTINA_TARPIT
         assert self.unit42.senkronize_mudahale_tetikle()['cicd_kilitlenen'] == 1
         return {'durum': 'ALL_7_LAYERS_VERIFIED_PASS', 'lisans_muhru': self.lisans_bilgisi}
+
+class AdliGunlukZinciri:
+    def __init__(self) -> None:
+        self._kayitlar: List[Dict[str, str]] = []
+        self._son_ozet: str = "0" * 64
+
+    def olay_ekle(self, olay_turu: str, detay: str) -> str:
+        veri = f"{len(self._kayitlar)}|{self._son_ozet}|{olay_turu}|{detay}".encode("utf-8")
+        yeni_ozet = hashlib.sha256(veri).hexdigest()
+        self._kayitlar.append({"index": str(len(self._kayitlar)), "prev": self._son_ozet, "type": olay_turu, "detail": detay, "hash": yeni_ozet})
+        self._son_ozet = yeni_ozet
+        return yeni_ozet
+
+    def zincir_gecerli_mi(self) -> bool:
+        beklenen_prev = "0" * 64
+        for idx, k in enumerate(self._kayitlar):
+            if k["prev"] != beklenen_prev:
+                return False
+            veri = f"{idx}|{beklenen_prev}|{k['type']}|{k['detail']}".encode("utf-8")
+            if hashlib.sha256(veri).hexdigest() != k["hash"]:
+                return False
+            beklenen_prev = k["hash"]
+        return True
+
+class AgCikisVeSSRFKorumasi:
+    YASAKLI_CIDR_ONEKLERI = ("169.254.", "10.", "192.168.", "172.16.", "172.17.", "172.18.", "172.31.", "0.0.0.0", "localhost", "::1")
+
+    @classmethod
+    def hedef_guvenli_mi(cls, url: str) -> bool:
+        from urllib.parse import urlparse
+        temiz = url.strip().lower()
+        if not temiz.startswith("https://"):
+            return False
+        if "::1" in temiz:
+            return False
+        alan = urlparse(temiz).hostname or ""
+        if not alan:
+            return False
+        return not any(alan == p.rstrip(".") or alan.startswith(p) for p in cls.YASAKLI_CIDR_ONEKLERI)
