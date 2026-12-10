@@ -1,4 +1,5 @@
 from __future__ import annotations
+import threading
 import ast, base64, hashlib, hmac, json, re, secrets, time
 from collections import deque
 from dataclasses import dataclass, field
@@ -50,20 +51,29 @@ class SifirSizintiMaskeleyici:
         return json.dumps(d, separators=(',', ':'))[:cls.SABIT_YANIT_BOYUTU].ljust(cls.SABIT_YANIT_BOYUTU, ' ')
 class AntiAjanSavunmaKalkani:
     MUTASYON_BENZERLIK_ESIGI = 0.68
+    MAX_PAYLOAD_LEN = 4096
+    MAX_AKTIF_PROFIL = 10000
     TUZAK_YEMLERI = ('legacy_soap=/internal/v0/wsdl', 'deprecated=X-Bypass-V1', 'sql=sqlite_ro')
     def __init__(self, key: Optional[str] = None) -> None:
         self._anahtar = (key or secrets.token_hex(32)).encode('utf-8')
         self._profiller: Dict[str, AjanOturumProfili] = {}
+        self._kilit = threading.Lock()
     def istegi_degerlendir(self, cid: str, yol: str, payload: str, hatali_mi: bool = False) -> KalkanKarari:
-        p = self._profiller.setdefault(cid, AjanOturumProfili(cid))
-        p.son_istek_zamanlari.append(time.monotonic())
-        b = max((round(SequenceMatcher(None, payload, e).ratio(), 4) for e in p.son_payloadlar if e != payload), default=0.0)
-        p.son_payloadlar.append(payload)
-        if b >= self.MUTASYON_BENZERLIK_ESIGI or hatali_mi: p.mutasyon_sayaci += 1
-        if p.mutasyon_sayaci >= 3: sev, izin, kod, tuz = TehditSeviyesi.KARANTINA_TARPIT, False, 200, self.TUZAK_YEMLERI[0]
-        elif b >= self.MUTASYON_BENZERLIK_ESIGI: sev, izin, kod, tuz = TehditSeviyesi.OTONOM_MUTASYON_DONGUSU, False, 400, None
-        elif hatali_mi: sev, izin, kod, tuz = TehditSeviyesi.SUPHELI_KESIF, False, 400, None
-        else: sev, izin, kod, tuz = TehditSeviyesi.TEMIZ, True, 200, None
+        kirpilmis = payload[:self.MAX_PAYLOAD_LEN]
+        asiri_boyut = len(payload) > self.MAX_PAYLOAD_LEN
+        with self._kilit:
+            if cid not in self._profiller and len(self._profiller) >= self.MAX_AKTIF_PROFIL:
+                en_eski = next(iter(self._profiller))
+                del self._profiller[en_eski]
+            p = self._profiller.setdefault(cid, AjanOturumProfili(cid))
+            p.son_istek_zamanlari.append(time.monotonic())
+            b = max((round(SequenceMatcher(None, kirpilmis, e).ratio(), 4) for e in p.son_payloadlar if e != kirpilmis), default=0.0)
+            p.son_payloadlar.append(kirpilmis)
+            if b >= self.MUTASYON_BENZERLIK_ESIGI or hatali_mi or asiri_boyut: p.mutasyon_sayaci += 1
+            if p.mutasyon_sayaci >= 3: sev, izin, kod, tuz = TehditSeviyesi.KARANTINA_TARPIT, False, 200, self.TUZAK_YEMLERI[0]
+            elif b >= self.MUTASYON_BENZERLIK_ESIGI: sev, izin, kod, tuz = TehditSeviyesi.OTONOM_MUTASYON_DONGUSU, False, 400, None
+            elif hatali_mi or asiri_boyut: sev, izin, kod, tuz = TehditSeviyesi.SUPHELI_KESIF, False, 400, None
+            else: sev, izin, kod, tuz = TehditSeviyesi.TEMIZ, True, 200, None
         oh = hmac.new(self._anahtar, f'{cid}|{yol}|{sev.value}'.encode('utf-8'), hashlib.sha256).hexdigest()
         return KalkanKarari(izin, kod, sev, b, SifirSizintiMaskeleyici.sabit_boyutlu_yanit_uret(oh, tuz), oh)
 class SavunmaKararTuru(Enum):
@@ -202,27 +212,48 @@ class FinmaUnifiedEnterpriseEngine:
         return {'durum': 'ALL_7_LAYERS_VERIFIED_PASS', 'lisans_muhru': self.lisans_bilgisi}
 
 class AdliGunlukZinciri:
-    def __init__(self) -> None:
+    def __init__(self, dosya_yolu: Optional[str] = None) -> None:
         self._kayitlar: List[Dict[str, str]] = []
         self._son_ozet: str = "0" * 64
+        self._dosya_yolu = dosya_yolu
+        self._kilit = threading.Lock()
+        if self._dosya_yolu:
+            self.dosyadan_yukle(self._dosya_yolu)
 
     def olay_ekle(self, olay_turu: str, detay: str) -> str:
-        veri = f"{len(self._kayitlar)}|{self._son_ozet}|{olay_turu}|{detay}".encode("utf-8")
-        yeni_ozet = hashlib.sha256(veri).hexdigest()
-        self._kayitlar.append({"index": str(len(self._kayitlar)), "prev": self._son_ozet, "type": olay_turu, "detail": detay, "hash": yeni_ozet})
-        self._son_ozet = yeni_ozet
-        return yeni_ozet
+        with self._kilit:
+            veri = f"{len(self._kayitlar)}|{self._son_ozet}|{olay_turu}|{detay}".encode("utf-8")
+            yeni_ozet = hashlib.sha256(veri).hexdigest()
+            kayit = {"index": str(len(self._kayitlar)), "prev": self._son_ozet, "type": olay_turu, "detail": detay, "hash": yeni_ozet}
+            self._kayitlar.append(kayit)
+            self._son_ozet = yeni_ozet
+            if self._dosya_yolu:
+                with open(self._dosya_yolu, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
+            return yeni_ozet
+
+    def dosyadan_yukle(self, yol: str) -> None:
+        import os
+        if not os.path.exists(yol):
+            return
+        with open(yol, "r", encoding="utf-8") as f:
+            for satir in f:
+                if satir.strip():
+                    k = json.loads(satir)
+                    self._kayitlar.append(k)
+                    self._son_ozet = k["hash"]
 
     def zincir_gecerli_mi(self) -> bool:
-        beklenen_prev = "0" * 64
-        for idx, k in enumerate(self._kayitlar):
-            if k["prev"] != beklenen_prev:
-                return False
-            veri = f"{idx}|{beklenen_prev}|{k['type']}|{k['detail']}".encode("utf-8")
-            if hashlib.sha256(veri).hexdigest() != k["hash"]:
-                return False
-            beklenen_prev = k["hash"]
-        return True
+        with self._kilit:
+            beklenen_prev = "0" * 64
+            for idx, k in enumerate(self._kayitlar):
+                if k["prev"] != beklenen_prev:
+                    return False
+                veri = f"{idx}|{beklenen_prev}|{k['type']}|{k['detail']}".encode("utf-8")
+                if hashlib.sha256(veri).hexdigest() != k["hash"]:
+                    return False
+                beklenen_prev = k["hash"]
+            return True
 
 class AgCikisVeSSRFKorumasi:
     YASAKLI_CIDR_ONEKLERI = ("169.254.", "10.", "192.168.", "172.16.", "172.17.", "172.18.", "172.31.", "0.0.0.0", "localhost", "::1")

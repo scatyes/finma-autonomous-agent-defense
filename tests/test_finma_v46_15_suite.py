@@ -1128,4 +1128,99 @@ def test_110_tam_sistem_110_test_uc_uca_guvenlik_orkestrasyonu() -> None:
 
     cef = CefSiemLoglayici.cef_olustur("SIG-200", "AuthorizedAccess", 2, {"hash": karar.olay_ozeti_hash[:16]})
     zincir.olay_ekle("ACCESS_GRANTED", cef)
+    assert zincir.zincir_gecerli_mi() is True# --- PAKET 12: CANLI ORTAM SERTLEŞTİRME (LRU BELLEK, PAYLOAD SINIRI, THREAD LOCK & KALICI JSONL) (E121 - E130) ---
+
+def test_121_asiri_uzun_payload_dos_korumasi_ve_sla_hizi() -> None:
+    kalkan = AntiAjanSavunmaKalkani(key="dos_limit_key")
+    dev_payload = "A" * 250000
+    basla = time.perf_counter()
+    karar = kalkan.istegi_degerlendir("DOS-CLIENT", "/v1/analyze", dev_payload, False)
+    sure_ms = (time.perf_counter() - basla) * 1000
+    assert karar.izin_verildi_mi is False
+    assert karar.tehdit_seviyesi == TehditSeviyesi.SUPHELI_KESIF
+    assert sure_ms < 50.0
+
+def test_122_lru_profil_bellegi_ust_sinir_tasmasini_onleme() -> None:
+    kalkan = AntiAjanSavunmaKalkani(key="lru_key")
+    kalkan.MAX_AKTIF_PROFIL = 50
+    for i in range(120):
+        kalkan.istegi_degerlendir(f"IP-{i}", "/ping", "ok", False)
+    assert len(kalkan._profiller) == 50
+    assert "IP-0" not in kalkan._profiller
+    assert "IP-119" in kalkan._profiller
+
+def test_123_kalici_adli_gunluk_jsonl_yazma_ve_restart_kurtarma(tmp_path) -> None:
+    from finma_v46_unified_enterprise import AdliGunlukZinciri
+    log_dosyasi = str(tmp_path / "forensic_ledger.jsonl")
+    z1 = AdliGunlukZinciri(dosya_yolu=log_dosyasi)
+    z1.olay_ekle("BOOT", "Sistem baslatildi")
+    z1.olay_ekle("BLOCK", "Yetkisiz erisim engellendi")
+    z2 = AdliGunlukZinciri(dosya_yolu=log_dosyasi)
+    assert len(z2._kayitlar) == 2
+    assert z2.zincir_gecerli_mi() is True
+    z2.olay_ekle("RESUME", "Kurtarma sonrasi yeni olay")
+    assert z2.zincir_gecerli_mi() is True
+
+def test_124_kalici_adli_gunluk_disk_tahrifati_tespiti(tmp_path) -> None:
+    from finma_v46_unified_enterprise import AdliGunlukZinciri
+    log_dosyasi = tmp_path / "tamper.jsonl"
+    z1 = AdliGunlukZinciri(dosya_yolu=str(log_dosyasi))
+    z1.olay_ekle("TX_1", "100 CHF")
+    z1.olay_ekle("TX_2", "200 CHF")
+    ham = log_dosyasi.read_text(encoding="utf-8").replace("100 CHF", "999999 CHF")
+    log_dosyasi.write_text(ham, encoding="utf-8")
+    assert AdliGunlukZinciri(dosya_yolu=str(log_dosyasi)).zincir_gecerli_mi() is False
+
+def test_125_multithread_adli_gunluk_zinciri_race_condition_dayanikliligi(tmp_path) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    from finma_v46_unified_enterprise import AdliGunlukZinciri
+    log_dosyasi = str(tmp_path / "mt_ledger.jsonl")
+    zincir = AdliGunlukZinciri(dosya_yolu=log_dosyasi)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        ozetler = list(pool.map(lambda i: zincir.olay_ekle("MT_EVENT", f"worker_payload_{i}"), range(60)))
+    assert len(ozetler) == 60
     assert zincir.zincir_gecerli_mi() is True
+    assert AdliGunlukZinciri(dosya_yolu=log_dosyasi).zincir_gecerli_mi() is True
+
+def test_126_ayni_istemci_multithread_mutasyon_kilidi_tutarliligi() -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    kalkan = AntiAjanSavunmaKalkani(key="same_client_mt")
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        sonuclar = list(pool.map(lambda i: kalkan.istegi_degerlendir("SHARED-AG", "/api", f"SELECT * FROM tbl WHERE x={i}", True).izin_verildi_mi, range(10)))
+    assert all(s is False for s in sonuclar)
+    assert kalkan._profiller["SHARED-AG"].mutasyon_sayaci == 10
+
+def test_127_asiri_uzun_payload_tarpit_eskalasyonu() -> None:
+    kalkan = AntiAjanSavunmaKalkani(key="oversize_tarpit")
+    dev = "X" * 10000
+    kalkan.istegi_degerlendir("OV-1", "/v1", dev, False)
+    kalkan.istegi_degerlendir("OV-1", "/v1", dev, False)
+    assert kalkan.istegi_degerlendir("OV-1", "/v1", dev, False).tehdit_seviyesi == TehditSeviyesi.KARANTINA_TARPIT
+
+def test_128_var_olmayan_jsonl_dosyasi_ile_temiz_baslangic(tmp_path) -> None:
+    from finma_v46_unified_enterprise import AdliGunlukZinciri
+    z = AdliGunlukZinciri(dosya_yolu=str(tmp_path / "henuz_yok.jsonl"))
+    assert z.zincir_gecerli_mi() is True
+    z.olay_ekle("FIRST", "ilk kayit")
+    assert z.zincir_gecerli_mi() is True
+
+def test_129_lru_aktif_istemci_guncelleme_tutarliligi() -> None:
+    kalkan = AntiAjanSavunmaKalkani(key="lru_update")
+    kalkan.MAX_AKTIF_PROFIL = 2
+    kalkan.istegi_degerlendir("A", "/1", "p1", False)
+    kalkan.istegi_degerlendir("B", "/1", "p2", False)
+    kalkan.istegi_degerlendir("A", "/1", "p3", False)
+    kalkan.istegi_degerlendir("C", "/1", "p4", False)
+    assert len(kalkan._profiller) == 2
+    assert "C" in kalkan._profiller
+
+def test_130_canli_ortam_sertlestirme_uc_uca_dogrulama(tmp_path) -> None:
+    from finma_v46_unified_enterprise import AdliGunlukZinciri, CefSiemLoglayici, HizSinirlayiciKalkan
+    yol = str(tmp_path / "prod_audit.jsonl")
+    zincir = AdliGunlukZinciri(dosya_yolu=yol)
+    kalkan = AntiAjanSavunmaKalkani(key="prod_130_key")
+    rl = HizSinirlayiciKalkan(pencere_sn=5.0, maks_istek=5)
+    assert rl.istek_izinli_mi("PROD-AGENT") is True
+    assert kalkan.istegi_degerlendir("PROD-AGENT", "/v4/execute", "Y" * 50000, False).izin_verildi_mi is False
+    zincir.olay_ekle("DOS_BLOCKED", CefSiemLoglayici.cef_olustur("SIG-DOS-413", "PayloadSizeExceeded", 8, {"cid": "PROD-AGENT"}))
+    assert AdliGunlukZinciri(dosya_yolu=yol).zincir_gecerli_mi() is True
