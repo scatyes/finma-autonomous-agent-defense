@@ -239,3 +239,42 @@ class AgCikisVeSSRFKorumasi:
         if not alan:
             return False
         return not any(alan == p.rstrip(".") or alan.startswith(p) for p in cls.YASAKLI_CIDR_ONEKLERI)
+class DosyaButunlukWatchdog:
+    def __init__(self, izinli_kok: str, beyaz_liste: Optional[Dict[str, str]] = None) -> None:
+        import os
+        self.izinli_kok = os.path.realpath(izinli_kok)
+        self.beyaz_liste: Dict[str, str] = beyaz_liste or {}
+
+    def yol_guvenli_mi(self, hedef_yol: str) -> bool:
+        import os
+        if ".." in hedef_yol or "\x00" in hedef_yol:
+            return False
+        gercek = os.path.realpath(hedef_yol)
+        return gercek == self.izinli_kok or gercek.startswith(self.izinli_kok + os.sep)
+
+    def ikili_dogrula(self, dosya_adi: str, icerik: bytes) -> bool:
+        beklenen = self.beyaz_liste.get(dosya_adi)
+        if not beklenen:
+            return False
+        return hmac.compare_digest(hashlib.sha256(icerik).hexdigest(), beklenen)
+class CefSiemLoglayici:
+    @staticmethod
+    def cef_olustur(imza_id: str, olay_adi: str, siddet: int, uzantilar: Dict[str, str]) -> str:
+        guvenli_uzanti = " ".join(f"{k}={str(v).replace('|', '_').replace('=', '_')}" for k, v in uzantilar.items())
+        return f"CEF:0|FINMA|AutonomousAgentDefense|4.6|{imza_id}|{olay_adi}|{siddet}|{guvenli_uzanti}".strip()
+
+class HizSinirlayiciKalkan:
+    def __init__(self, pencere_sn: float = 1.0, maks_istek: int = 10) -> None:
+        self.pencere_sn = pencere_sn
+        self.maks_istek = maks_istek
+        self._zamanlar: Dict[str, Deque[float]] = {}
+
+    def istek_izinli_mi(self, istemci_id: str) -> bool:
+        simdi = time.monotonic()
+        kuyruk = self._zamanlar.setdefault(istemci_id, deque())
+        while kuyruk and (simdi - kuyruk[0]) > self.pencere_sn:
+            kuyruk.popleft()
+        if len(kuyruk) >= self.maks_istek:
+            return False
+        kuyruk.append(simdi)
+        return True

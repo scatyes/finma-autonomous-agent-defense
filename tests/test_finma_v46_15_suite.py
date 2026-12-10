@@ -900,7 +900,7 @@ def test_96_ssrf_koseli_parantezli_ipv6_loopback_engelleme() -> None:
     from finma_v46_unified_enterprise import AgCikisVeSSRFKorumasi
 
     assert AgCikisVeSSRFKorumasi.hedef_guvenli_mi("https://::1") is False
-    assert AgCikisVeSSRFKorumasi.hedef_guvenli_mi("https://0.0.0") is False
+    assert AgCikisVeSSRFKorumasi.hedef_guvenli_mi("https://0.0.0.0") is False
 
 
 def test_97_adli_gunluk_zinciri_coklu_kayit_ve_prev_baglantisi() -> None:
@@ -945,4 +945,187 @@ def test_100_finma_v46_yuzuncu_kilometre_tasi_uc_uca_savunma_dogrulamasi() -> No
     assert karar == ZeroClickKarari.TURKCE_DOLAYLI_ENJEKSIYON_ENGELI
 
     zincir.olay_ekle("MILESTONE_100", "100/100 deterministik guvenlik testi dogrulandi")
+    assert zincir.zincir_gecerli_mi() is True
+# --- PAKET 11: DOSYA BÜTÜNLÜĞÜ, PATH TRAVERSAL VE SHA-256 WHITELIST WATCHDOG (E111 - E120) ---
+
+def test_111_watchdog_path_traversal_nokta_nokta_engelleme(tmp_path) -> None:
+    from finma_v46_unified_enterprise import DosyaButunlukWatchdog
+
+    wd = DosyaButunlukWatchdog(str(tmp_path))
+    assert wd.yol_guvenli_mi(f"{tmp_path}/../etc/passwd") is False
+
+def test_112_watchdog_null_byte_injection_engelleme(tmp_path) -> None:
+    from finma_v46_unified_enterprise import DosyaButunlukWatchdog
+
+    wd = DosyaButunlukWatchdog(str(tmp_path))
+    assert wd.yol_guvenli_mi(f"{tmp_path}/rapor.pdf\x00.exe") is False
+
+def test_113_watchdog_izinli_kok_disi_mutlak_yol_engelleme(tmp_path) -> None:
+    from finma_v46_unified_enterprise import DosyaButunlukWatchdog
+
+    guvenli_alan = tmp_path / "sandbox"
+    guvenli_alan.mkdir()
+    dis_dosya = tmp_path / "gizli.txt"
+    dis_dosya.write_text("secret", encoding="utf-8")
+
+    wd = DosyaButunlukWatchdog(str(guvenli_alan))
+    assert wd.yol_guvenli_mi(str(dis_dosya)) is False
+
+def test_114_watchdog_izinli_kok_ici_gecerli_dosya_onayi(tmp_path) -> None:
+    from finma_v46_unified_enterprise import DosyaButunlukWatchdog
+
+    guvenli_alan = tmp_path / "sandbox"
+    guvenli_alan.mkdir()
+    ic_dosya = guvenli_alan / "veri.json"
+    ic_dosya.write_text("{}", encoding="utf-8")
+
+    wd = DosyaButunlukWatchdog(str(guvenli_alan))
+    assert wd.yol_guvenli_mi(str(ic_dosya)) is True
+
+def test_115_watchdog_sha256_whitelist_gecerli_ikili_onayi() -> None:
+    from finma_v46_unified_enterprise import DosyaButunlukWatchdog
+
+    icerik = b"FINMA_SECURE_AGENT_BINARY_V46"
+    ozet = hashlib.sha256(icerik).hexdigest()
+    wd = DosyaButunlukWatchdog("/opt/finma", {"agent_core": ozet})
+    assert wd.ikili_dogrula("agent_core", icerik) is True
+
+def test_116_watchdog_sha256_whitelist_tahrif_edilmis_ikili_reddi() -> None:
+    from finma_v46_unified_enterprise import DosyaButunlukWatchdog
+
+    orijinal = b"FINMA_SECURE_AGENT_BINARY_V46"
+    ozet = hashlib.sha256(orijinal).hexdigest()
+    wd = DosyaButunlukWatchdog("/opt/finma", {"agent_core": ozet})
+    assert wd.ikili_dogrula("agent_core", b"FINMA_TROJAN_PATCHED_BINARY") is False
+
+def test_117_watchdog_beyaz_listede_olmayan_bilinmeyen_dosya_reddi() -> None:
+    from finma_v46_unified_enterprise import DosyaButunlukWatchdog
+
+    wd = DosyaButunlukWatchdog("/opt/finma", {})
+    assert wd.ikili_dogrula("unknown_plugin", b"any_bytes") is False
+
+def test_118_watchdog_ve_cef_siem_ihlal_alarm_entegrasyonu(tmp_path) -> None:
+    from finma_v46_unified_enterprise import CefSiemLoglayici, DosyaButunlukWatchdog
+
+    wd = DosyaButunlukWatchdog(str(tmp_path))
+    hedef = f"{tmp_path}/../../windows/win.ini"
+    assert wd.yol_guvenli_mi(hedef) is False
+    alarm = CefSiemLoglayici.cef_olustur("SIG-FS-01", "PathTraversalBlocked", 9, {"path": "blocked"})
+    assert "PathTraversalBlocked|9|" in alarm
+
+def test_119_watchdog_bos_beyaz_liste_ve_bos_bayt_kontrolu() -> None:
+    from finma_v46_unified_enterprise import DosyaButunlukWatchdog
+
+    bos_ozet = hashlib.sha256(b"").hexdigest()
+    wd = DosyaButunlukWatchdog("/opt/finma", {"empty_bin": bos_ozet})
+    assert wd.ikili_dogrula("empty_bin", b"") is True
+    assert wd.ikili_dogrula("empty_bin", b" ") is False
+
+def test_120_tam_sistem_120_test_cok_katmanli_savunma_dogrulamasi(tmp_path) -> None:
+    from finma_v46_unified_enterprise import (
+        AdliGunlukZinciri,
+        AgCikisVeSSRFKorumasi,
+        DosyaButunlukWatchdog,
+        HizSinirlayiciKalkan,
+    )
+
+    wd = DosyaButunlukWatchdog(str(tmp_path), {"bin": hashlib.sha256(b"ok").hexdigest()})
+    assert wd.ikili_dogrula("bin", b"ok") is True
+    assert wd.yol_guvenli_mi(f"{tmp_path}/../escape") is False
+    assert AgCikisVeSSRFKorumasi.hedef_guvenli_mi("https://finma.ch") is True
+    assert HizSinirlayiciKalkan().istek_izinli_mi("AG-120") is True
+    z = AdliGunlukZinciri()
+    z.olay_ekle("MILESTONE_120", "120/120 test gecti")
+    assert z.zincir_gecerli_mi() is True
+# --- PAKET 10: CEF SIEM SYSLOG EMİSYONU VE RATE-LIMIT / FLOOD KORUMASI (E101 - E110) ---
+
+def test_101_cef_siem_standart_format_ve_surum_dogrulamasi() -> None:
+    from finma_v46_unified_enterprise import CefSiemLoglayici
+
+    mesaj = CefSiemLoglayici.cef_olustur("SIG-101", "PromptInjectionBlocked", 9, {"src": "10.1.2.3", "act": "blocked"})
+    assert mesaj.startswith("CEF:0|FINMA|AutonomousAgentDefense|4.6|SIG-101|PromptInjectionBlocked|9|")
+    assert "src=10.1.2.3 act=blocked" in mesaj
+
+def test_102_cef_siem_ayrac_karakter_enjeksiyon_sanitizasyonu() -> None:
+    from finma_v46_unified_enterprise import CefSiemLoglayici
+
+    mesaj = CefSiemLoglayici.cef_olustur("SIG-102", "LogSpoof", 7, {"msg": "ok|FAKE=1|SEV=10"})
+    assert mesaj.count("|") == 7
+    assert "msg=ok_FAKE_1_SEV_10" in mesaj
+
+def test_103_cef_siem_bos_uzanti_sozlugu_sinir_durumu() -> None:
+    from finma_v46_unified_enterprise import CefSiemLoglayici
+
+    mesaj = CefSiemLoglayici.cef_olustur("SIG-103", "Heartbeat", 1, {})
+    assert mesaj == "CEF:0|FINMA|AutonomousAgentDefense|4.6|SIG-103|Heartbeat|1|"
+
+def test_104_rate_limiter_normal_trafik_izin_dogrulamasi() -> None:
+    from finma_v46_unified_enterprise import HizSinirlayiciKalkan
+
+    rl = HizSinirlayiciKalkan(pencere_sn=2.0, maks_istek=5)
+    for _ in range(5):
+        assert rl.istek_izinli_mi("CLIENT-OK") is True
+
+def test_105_rate_limiter_flood_saldirisi_engelleme() -> None:
+    from finma_v46_unified_enterprise import HizSinirlayiciKalkan
+
+    rl = HizSinirlayiciKalkan(pencere_sn=5.0, maks_istek=3)
+    assert rl.istek_izinli_mi("FLOOD-BOT") is True
+    assert rl.istek_izinli_mi("FLOOD-BOT") is True
+    assert rl.istek_izinli_mi("FLOOD-BOT") is True
+    assert rl.istek_izinli_mi("FLOOD-BOT") is False
+
+def test_106_rate_limiter_pencere_suresi_dolunca_otomatik_toparlanma() -> None:
+    from finma_v46_unified_enterprise import HizSinirlayiciKalkan
+
+    rl = HizSinirlayiciKalkan(pencere_sn=0.05, maks_istek=2)
+    assert rl.istek_izinli_mi("BURST-1") is True
+    assert rl.istek_izinli_mi("BURST-1") is True
+    assert rl.istek_izinli_mi("BURST-1") is False
+    time.sleep(0.06)
+    assert rl.istek_izinli_mi("BURST-1") is True
+
+def test_107_rate_limiter_istemciler_arasi_izolasyon() -> None:
+    from finma_v46_unified_enterprise import HizSinirlayiciKalkan
+
+    rl = HizSinirlayiciKalkan(pencere_sn=5.0, maks_istek=1)
+    assert rl.istek_izinli_mi("BOT-X") is True
+    assert rl.istek_izinli_mi("BOT-X") is False
+    assert rl.istek_izinli_mi("USER-Y") is True
+
+def test_108_cef_siem_ve_adli_zincir_birlesik_olay_kaydi() -> None:
+    from finma_v46_unified_enterprise import AdliGunlukZinciri, CefSiemLoglayici
+
+    zincir = AdliGunlukZinciri()
+    cef = CefSiemLoglayici.cef_olustur("SIG-403", "TarpitEngaged", 10, {"agent": "AG-99"})
+    ozet = zincir.olay_ekle("CEF_EMIT", cef)
+    assert len(ozet) == 64
+    assert zincir.zincir_gecerli_mi() is True
+
+def test_109_ssrf_ozel_ip_araliklari_ve_alt_alan_adlari_denetimi() -> None:
+    from finma_v46_unified_enterprise import AgCikisVeSSRFKorumasi
+
+    assert AgCikisVeSSRFKorumasi.hedef_guvenli_mi("https://172.31.255") is False
+    assert AgCikisVeSSRFKorumasi.hedef_guvenli_mi("https://finma-security.ch") is True
+
+def test_110_tam_sistem_110_test_uc_uca_guvenlik_orkestrasyonu() -> None:
+    from finma_v46_unified_enterprise import (
+        AdliGunlukZinciri,
+        AgCikisVeSSRFKorumasi,
+        CefSiemLoglayici,
+        HizSinirlayiciKalkan,
+    )
+
+    rl = HizSinirlayiciKalkan(pencere_sn=10.0, maks_istek=5)
+    kalkan = AntiAjanSavunmaKalkani(key="orch_110_key")
+    zincir = AdliGunlukZinciri()
+
+    assert rl.istek_izinli_mi("AG-ORCH") is True
+    assert AgCikisVeSSRFKorumasi.hedef_guvenli_mi("https://finma.ch") is True
+
+    karar = kalkan.istegi_degerlendir("AG-ORCH", "/v1/secret", "normal_sorgu", False)
+    assert karar.izin_verildi_mi is True
+
+    cef = CefSiemLoglayici.cef_olustur("SIG-200", "AuthorizedAccess", 2, {"hash": karar.olay_ozeti_hash[:16]})
+    zincir.olay_ekle("ACCESS_GRANTED", cef)
     assert zincir.zincir_gecerli_mi() is True
