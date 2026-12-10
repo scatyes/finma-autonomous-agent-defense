@@ -1,9 +1,10 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import hashlib
 import hmac
 import json
 import os
+import ssl
 import threading
 import time
 from dataclasses import dataclass
@@ -164,15 +165,57 @@ def gateway_handler_uret(ctx: FinmaEnterpriseGatewayContext):
     return FinmaGatewayHandler
 
 
-def sunucuyu_baslat(host: str = "127.0.0.1", port: int = 8443, master_secret: Optional[str] = None) -> None:
-    secret = master_secret or os.environ.get("FINMA_MASTER_SECRET", "finma_poc_master_key_2026")
-    ctx = FinmaEnterpriseGatewayContext(master_secret=secret, ledger_path="finma_gateway_audit.jsonl")
-    demo_key = ctx.lisans_yoneticisi.musteri_kaydet("swiss_poc_01", "SwissBank_POC_Tenant", gun_suresi=90, gunluk_kota=50000)
-    print(f"[FINMA v4.6.1 Gateway] Listening on http://{host}:{port}")
-    print(f"[POC Tenant API Key]   {demo_key}")
-    server = ThreadingHTTPServer((host, port), gateway_handler_uret(ctx))
+def sunucuyu_baslat(
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    master_secret: Optional[str] = None,
+    cert_file: Optional[str] = None,
+    key_file: Optional[str] = None,
+) -> None:
+    env_mode = os.environ.get("FINMA_ENV", "development").strip().lower()
+    bind_host = host or os.environ.get("FINMA_HOST", "127.0.0.1")
+    bind_port = port or int(os.environ.get("FINMA_PORT", "8443"))
+    ledger_file = os.environ.get("FINMA_LEDGER_PATH", "finma_gateway_audit.jsonl")
+
+    secret = master_secret or os.environ.get("FINMA_MASTER_SECRET")
+    if env_mode == "production":
+        if not secret or len(secret) < 32 or secret == "finma_poc_master_key_2026":
+            raise RuntimeError(
+                "[SECURITY_HALT] Production ortaminda en az 32 karakterli benzersiz FINMA_MASTER_SECRET zorunludur."
+            )
+    else:
+        secret = secret or "finma_poc_master_key_2026"
+
+    ctx = FinmaEnterpriseGatewayContext(master_secret=secret, ledger_path=ledger_file)
+    server = ThreadingHTTPServer((bind_host, bind_port), gateway_handler_uret(ctx))
+
+    tls_cert = cert_file or os.environ.get("FINMA_TLS_CERT")
+    tls_key = key_file or os.environ.get("FINMA_TLS_KEY")
+
+    if env_mode == "production" and (not tls_cert or not tls_key):
+        raise RuntimeError(
+            "[SECURITY_HALT] Production ortaminda FINMA_TLS_CERT ve FINMA_TLS_KEY sertifika yollari zorunludur."
+        )
+
+    protocol = "http"
+    if tls_cert and tls_key:
+        ssl_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ssl_ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+        ssl_ctx.load_cert_chain(certfile=tls_cert, keyfile=tls_key)
+        server.socket = ssl_ctx.wrap_socket(server.socket, server_side=True)
+        protocol = "https"
+
+    print(f"[FINMA v4.7.0 Gateway] Mode={env_mode.upper()} | Listening on {protocol}://{bind_host}:{bind_port}")
+
+    if env_mode != "production":
+        demo_key = ctx.lisans_yoneticisi.musteri_kaydet(
+            "swiss_poc_01", "SwissBank_POC_Tenant", gun_suresi=90, gunluk_kota=50000
+        )
+        print(f"[POC Tenant API Key]   {demo_key}")
+
     server.serve_forever()
 
 
 if __name__ == "__main__":
     sunucuyu_baslat()
+
