@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional, Tuple
+from multilingual_shield import MultilingualShield
 
 from finma_v46_unified_enterprise import (
     AdliGunlukZinciri,
@@ -76,6 +77,7 @@ class FinmaEnterpriseGatewayContext:
         self.lisans_yoneticisi = KurumsalLisansYoneticisi(master_secret)
         self.kalkan = AntiAjanSavunmaKalkani(key=master_secret)
         self.guardian = MirasAlinmisOturumVeGuardianTR()
+        self.ml_shield = MultilingualShield(enable_de_fr=True)
         rate_win = max(0.1, float(os.environ.get("FINMA_RATE_WINDOW_SEC", "1.0")))
         rate_max = max(10, int(os.environ.get("FINMA_RATE_MAX_REQ", "100")))
         self.rate_limiter = HizSinirlayiciKalkan(pencere_sn=rate_win, maks_istek=rate_max)
@@ -135,6 +137,14 @@ def gateway_handler_uret(ctx: FinmaEnterpriseGatewayContext):
                 payload = str(veri.get("payload", ""))
                 if not ctx.rate_limiter.istek_izinli_mi(f"{kurum}:{ajan_id}"):
                     self._json_yanit(429, {"allowed": False, "reason": "RATE_LIMIT_EXCEEDED"})
+                    return
+
+                ml_karar = ctx.ml_shield.inspect(payload)
+                if ml_karar.blocked:
+                    sebep = f"ML_SHIELD_BLOCKED:{ml_karar.rule_id}"
+                    cef = CefSiemLoglayici.cef_olustur("SIG-GW-INSPECT", sebep, 9, {"tenant": kurum, "agent": ajan_id})
+                    ledger_hash = ctx.zincir.olay_ekle(sebep, cef)
+                    self._json_yanit(403, {"allowed": False, "decision": sebep, "language_layer": ml_karar.language, "masked_response": "[BLOCKED_MULTILINGUAL_THREAT]", "ledger_hash": ledger_hash, "cef_telemetry": cef})
                     return
 
                 kalkan_karar = ctx.kalkan.istegi_degerlendir(f"{kurum}:{ajan_id}", "/v1/inspect", payload, False)
