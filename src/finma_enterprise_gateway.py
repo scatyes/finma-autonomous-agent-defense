@@ -76,8 +76,12 @@ class FinmaEnterpriseGatewayContext:
         self.lisans_yoneticisi = KurumsalLisansYoneticisi(master_secret)
         self.kalkan = AntiAjanSavunmaKalkani(key=master_secret)
         self.guardian = MirasAlinmisOturumVeGuardianTR()
-        self.rate_limiter = HizSinirlayiciKalkan(pencere_sn=1.0, maks_istek=100)
+        rate_win = max(0.1, float(os.environ.get("FINMA_RATE_WINDOW_SEC", "1.0")))
+        rate_max = max(10, int(os.environ.get("FINMA_RATE_MAX_REQ", "100")))
+        self.rate_limiter = HizSinirlayiciKalkan(pencere_sn=rate_win, maks_istek=rate_max)
         self.zincir = AdliGunlukZinciri(dosya_yolu=ledger_path)
+
+        
 
 
 def gateway_handler_uret(ctx: FinmaEnterpriseGatewayContext):
