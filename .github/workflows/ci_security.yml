@@ -57,10 +57,16 @@ jobs:
       - name: Run 3-Stage Multilingual 500/500 Stress Test (v5.0 Reserve Verified)
         env:
           PYTHONPATH: src
+          PYTHONUNBUFFERED: "1"
         run: |
-          python src/enterprise_entrypoint.py > gateway_ci.log 2>&1 &
+          python -u src/enterprise_entrypoint.py > gateway_ci.log 2>&1 &
           GW_PID=$!
-          sleep 2
+          for i in $(seq 1 15); do
+            if grep -qE 'finma_live_[a-zA-Z0-9_]+' gateway_ci.log; then
+              break
+            fi
+            sleep 1
+          done
           API_KEY=$(grep -oE 'finma_live_[a-zA-Z0-9_]+' gateway_ci.log | head -n 1)
           if [ -z "$API_KEY" ]; then
             echo "HATA: CI Gateway API Key alinamadi!"
@@ -68,5 +74,5 @@ jobs:
             kill $GW_PID || true
             exit 1
           fi
-          python tests/yuk_testi_3_etap_500.py "$API_KEY"
+          python -u tests/yuk_testi_3_etap_500.py "$API_KEY"
           kill $GW_PID || true
