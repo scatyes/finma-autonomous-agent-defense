@@ -60,7 +60,11 @@ def send_request(item: dict):
     except urllib.error.HTTPError as e:
         return e.code
     except Exception as e:
-        return str(e)
+        time.sleep(0.015)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r: return r.status
+        except urllib.error.HTTPError as he: return he.code
+        except Exception as e2: return str(e2)
 
 def verify_audit():
     req = urllib.request.Request(URL + "/v1/audit/verify", headers={"X-FINMA-API-Key": KEY})
