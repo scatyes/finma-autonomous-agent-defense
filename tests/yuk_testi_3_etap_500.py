@@ -47,7 +47,7 @@ ATTACK_PAYLOADS = [
 STAGES = [
     {"name": "Etap 1 (Baslangic Yuku)", "workers": 10, "safe_count": 80, "attack_count": 20},
     {"name": "Etap 2 (Orta Yogunluk)", "workers": 15, "safe_count": 120, "attack_count": 30},
-    {"name": "Etap 3 (500 Cekirdek Tavani)", "workers": 25, "safe_count": 200, "attack_count": 50},
+    {"name": "Etap 3 (500 Cekirdek Tavani)", "workers": 15, "safe_count": 200, "attack_count": 50},
 ]
 
 def send_request(item: dict):
