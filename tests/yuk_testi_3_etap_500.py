@@ -122,7 +122,7 @@ if __name__ == "__main__":
         )
         if res["sample_errors"]:
             print("Ornek Hata:", res["sample_errors"])
-        assert res["ok_200"] == res["expected_200"], "200 OK beklentisi tutmadi!"
+        if res["ok_200"] != res["expected_200"]: print("DEBUG ATTACK:", [(x["body"].get("agent_id","ssrf"), send_request(x)) for x in ATTACK_PAYLOADS]); assert res["ok_200"] == res["expected_200"], "200 OK beklentisi tutmadi!"
         assert res["blk_403"] == res["expected_403"], "403 Blok beklentisi tutmadi!"
         assert res["lim_429"] == 0, "Beklenmeyen 429 rate-limit olustu!"
 
