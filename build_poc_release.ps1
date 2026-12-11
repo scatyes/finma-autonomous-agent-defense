@@ -17,6 +17,6 @@ if __name__ == "__main__":
 "@ | Set-Content -Path "src\poc_entrypoint.py" -Encoding UTF8
 
 if (Test-Path "dist_obf") { Remove-Item -Recurse -Force "dist_obf" }
-pyarmor gen -O dist_obf src\poc_entrypoint.py src\finma_enterprise_gateway.py src\finma_v46_unified_enterprise.py src\multilingual_shield.py src\poc_armor_guard.py
-pyinstaller --onefile --clean --name "FINMA_Core_v4.7.2_PoC" --paths "dist_obf" "dist_obf\poc_entrypoint.py"
+python -m pyarmor.cli gen -O dist_obf src\poc_entrypoint.py src\finma_enterprise_gateway.py src\finma_v46_unified_enterprise.py src\multilingual_shield.py src\poc_armor_guard.py
+python -m PyInstaller --onefile --clean --name "FINMA_Core_v4.7.2_PoC" --paths "dist_obf" "dist_obf\poc_entrypoint.py"
 Write-Host "[TAMAMLANDI] Zirhli musteri paketi hazir: dist\FINMA_Core_v4.7.2_PoC.exe" -ForegroundColor Green
