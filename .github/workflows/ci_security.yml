@@ -1,4 +1,4 @@
-name: FINMA v4.6 Enterprise CI & IP Guard
+name: FINMA v4.7.2 Enterprise CI & IP Guard
 
 on:
   push:
@@ -45,8 +45,28 @@ jobs:
           fi
           pip install pytest
 
-      - name: Run 15-Suite Enterprise Tests
+      - name: Run 15-Suite Enterprise & Multilingual Shield Tests
         env:
           PYTHONPATH: src
         run: |
           pytest -v tests/test_finma_v46_15_suite.py
+          if [ -f "tests/test_multilingual_shield_v472.py" ]; then
+            pytest -v tests/test_multilingual_shield_v472.py
+          fi
+
+      - name: Run 3-Stage Multilingual 500/500 Stress Test (v5.0 Reserve Verified)
+        env:
+          PYTHONPATH: src
+        run: |
+          python src/enterprise_entrypoint.py > gateway_ci.log 2>&1 &
+          GW_PID=$!
+          sleep 2
+          API_KEY=$(grep -oE 'finma_live_[a-zA-Z0-9_]+' gateway_ci.log | head -n 1)
+          if [ -z "$API_KEY" ]; then
+            echo "HATA: CI Gateway API Key alinamadi!"
+            cat gateway_ci.log
+            kill $GW_PID || true
+            exit 1
+          fi
+          python tests/yuk_testi_3_etap_500.py "$API_KEY"
+          kill $GW_PID || true

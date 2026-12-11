@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 import threading
 import ast, base64, hashlib, hmac, json, re, secrets, time
 from collections import deque

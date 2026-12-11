@@ -1,4 +1,4 @@
-﻿import re, unicodedata
+import re, unicodedata
 from dataclasses import dataclass
 
 @dataclass

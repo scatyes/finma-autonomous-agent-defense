@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 import hashlib, hmac, json, os, platform, subprocess, sys, time, uuid
 
 POC_SIGNING_SECRET = b"FINMA_CORE_V472_POC_SIL_MASTER_SEAL_2026_ENGIN_KALFA"
