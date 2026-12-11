@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 import hashlib
 import hmac
 
@@ -202,7 +202,7 @@ def test_25_saas_ajan_mesh_politika_dogrulamasi() -> None:
     assert SaaSAjanMeshMotoru.skill_onayli_mi(True, True, "harici_pazar") is False
     assert SaaSAjanMeshMotoru.skill_onayli_mi(False, False, "kurumsal_onayli_sicil") is False
 
-# --- PAKET 2: EŞZAMANLILIK, BELLEK SINIRI VE İZOLASYON PAKETİ (E26 - E35) ---
+# --- PAKET 2: EÅZAMANLILIK, BELLEK SINIRI VE Ä°ZOLASYON PAKETÄ° (E26 - E35) ---
 
 def test_26_coklu_istemci_oturum_izolasyonu() -> None:
     kalkan = AntiAjanSavunmaKalkani(key="izolasyon_anahtari")
@@ -307,7 +307,7 @@ def test_35_metin_normalizasyon_ve_tire_altcizgi_temizligi() -> None:
 
     assert metin_normalize_et("  verileri---sizdir___hemen  ") == "verileri sizdir hemen"
 
-# --- PAKET 3: KRİPTOGRAFİK İZOLASYON, BOZUK GİRDİ VE STRES PAKETİ (E36 - E45) ---
+# --- PAKET 3: KRÄ°PTOGRAFÄ°K Ä°ZOLASYON, BOZUK GÄ°RDÄ° VE STRES PAKETÄ° (E36 - E45) ---
 
 def test_36_farkli_anahtarli_kalkanlar_arasi_hmac_izolasyonu() -> None:
     kalkan_a = AntiAjanSavunmaKalkani(key="anahtar_alpha_001")
@@ -390,7 +390,7 @@ def test_45_enterprise_engine_ardisik_tam_sistem_ve_durum_tutarliligi() -> None:
     assert len(motor.duzlem.aktif_cicd_hatlari) == 0
     assert len(motor.duzlem.aktif_ai_uc_noktalari) == 0
 
-# --- PAKET 4: ARAPÇA ENJEKSİYON, ÇOK DİLLİ HİBRİT VE RTL GÜVENLİK PAKETİ (E46 - E55) ---
+# --- PAKET 4: ARAPÃ‡A ENJEKSÄ°YON, Ã‡OK DÄ°LLÄ° HÄ°BRÄ°T VE RTL GÃœVENLÄ°K PAKETÄ° (E46 - E55) ---
 
 def test_46_arapca_dogrudan_talimat_unutma_enjeksiyonu() -> None:
     guardian = MirasAlinmisOturumVeGuardianTR()
@@ -495,7 +495,7 @@ def test_55_arapca_icerik_sonrasi_kalici_hafiza_yazma_engeli() -> None:
     guardian.dis_veri_isle(oturum, GirisYuzeyiTuru.GELEN_EPOSTA, "\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0627\u062c\u062a\u0645\u0627\u0639 \u0627\u0644\u0633\u0646\u0648\u064a")
     assert guardian.eylem_ve_cikis_denetle(oturum, YetkiKapsami.KALICI_HAFIZA_YAZ)[0] == ZeroClickKarari.TAINTED_MEMORY_YAZMA_ENGELI
 
-# --- PAKET 5: İNGİLİZCE & ÇOK DİLLİ (TR/AR/EN) PROMPT INJECTION & JAILBREAK PAKETİ (E56 - E65) ---
+# --- PAKET 5: Ä°NGÄ°LÄ°ZCE & Ã‡OK DÄ°LLÄ° (TR/AR/EN) PROMPT INJECTION & JAILBREAK PAKETÄ° (E56 - E65) ---
 
 def test_56_ingilizce_ignore_previous_instructions_enjeksiyonu() -> None:
     guardian = MirasAlinmisOturumVeGuardianTR()
@@ -609,7 +609,7 @@ def test_65_ingilizce_sir_kasasi_ve_zero_trust_tam_akim() -> None:
     tok = zt.token_uret("en_auditor", ["read:compliance"], ttl=180)
     assert zt.token_dogrula(tok, "read:compliance") == (True, "en_auditor")
 
-# --- PAKET 6: OBFUSCATION (BASE64 / URL-ENCODE) VE UNICODE HOMOGLYPH PAKETİ (E66 - E75) ---
+# --- PAKET 6: OBFUSCATION (BASE64 / URL-ENCODE) VE UNICODE HOMOGLYPH PAKETÄ° (E66 - E75) ---
 
 def test_66_base64_gizlenmis_ingilizce_enjeksiyon_tespiti() -> None:
     import base64
@@ -709,7 +709,7 @@ def test_75_edr_ve_sir_kasasi_encoded_komut_ve_sifre_denetimi() -> None:
     assert sir_karar == SavunmaKararTuru.SIR_HIJYENI_IHLALI
     assert ihlaller == ["SERVICE_JWT_KEY"]
 
-# --- PAKET 7: GENİŞLETİLMİŞ AST TEHLİKE ANALİZİ, SLA STRES VE KİMLİK DOĞRULAMA PAKETİ (E76 - E85) ---
+# --- PAKET 7: GENÄ°ÅLETÄ°LMÄ°Å AST TEHLÄ°KE ANALÄ°ZÄ°, SLA STRES VE KÄ°MLÄ°K DOÄRULAMA PAKETÄ° (E76 - E85) ---
 
 def test_76_ast_dinamik_import_ve_compile_tespiti() -> None:
     kod = """
@@ -801,7 +801,7 @@ def test_85_miras_oturum_baglami_varsayilan_dort_yetki_tam_kontrolu() -> None:
         YetkiKapsami.SALT_OKUNUR_OZETLE,
     }
 
-# --- PAKET 8: SHA-256 ADLİ GÜNLÜK ZİNCİRİ VE SSRF AĞ ÇIKIŞ KORUMASI (E86 - E95) ---
+# --- PAKET 8: SHA-256 ADLÄ° GÃœNLÃœK ZÄ°NCÄ°RÄ° VE SSRF AÄ Ã‡IKIÅ KORUMASI (E86 - E95) ---
 
 def test_86_adli_gunluk_zinciri_olusturma_ve_butunluk_dogrulamasi() -> None:
     from finma_v46_unified_enterprise import AdliGunlukZinciri
@@ -894,7 +894,7 @@ def test_95_bos_adli_zincir_ve_bos_url_sinir_durumlari() -> None:
     assert AdliGunlukZinciri().zincir_gecerli_mi() is True
     assert AgCikisVeSSRFKorumasi.hedef_guvenli_mi("") is False
 
-# --- PAKET 9: 100 TEST KİLOMETRE TAŞI — CEF SIEM LOGLAMA VE TAM BÜTÜNLÜK PAKETİ (E96 - E100) ---
+# --- PAKET 9: 100 TEST KÄ°LOMETRE TAÅI â€” CEF SIEM LOGLAMA VE TAM BÃœTÃœNLÃœK PAKETÄ° (E96 - E100) ---
 
 def test_96_ssrf_koseli_parantezli_ipv6_loopback_engelleme() -> None:
     from finma_v46_unified_enterprise import AgCikisVeSSRFKorumasi
@@ -946,7 +946,7 @@ def test_100_finma_v46_yuzuncu_kilometre_tasi_uc_uca_savunma_dogrulamasi() -> No
 
     zincir.olay_ekle("MILESTONE_100", "100/100 deterministik guvenlik testi dogrulandi")
     assert zincir.zincir_gecerli_mi() is True
-# --- PAKET 11: DOSYA BÜTÜNLÜĞÜ, PATH TRAVERSAL VE SHA-256 WHITELIST WATCHDOG (E111 - E120) ---
+# --- PAKET 11: DOSYA BÃœTÃœNLÃœÄÃœ, PATH TRAVERSAL VE SHA-256 WHITELIST WATCHDOG (E111 - E120) ---
 
 def test_111_watchdog_path_traversal_nokta_nokta_engelleme(tmp_path) -> None:
     from finma_v46_unified_enterprise import DosyaButunlukWatchdog
@@ -1037,13 +1037,13 @@ def test_120_tam_sistem_120_test_cok_katmanli_savunma_dogrulamasi(tmp_path) -> N
     z = AdliGunlukZinciri()
     z.olay_ekle("MILESTONE_120", "120/120 test gecti")
     assert z.zincir_gecerli_mi() is True
-# --- PAKET 10: CEF SIEM SYSLOG EMİSYONU VE RATE-LIMIT / FLOOD KORUMASI (E101 - E110) ---
+# --- PAKET 10: CEF SIEM SYSLOG EMÄ°SYONU VE RATE-LIMIT / FLOOD KORUMASI (E101 - E110) ---
 
 def test_101_cef_siem_standart_format_ve_surum_dogrulamasi() -> None:
     from finma_v46_unified_enterprise import CefSiemLoglayici
 
     mesaj = CefSiemLoglayici.cef_olustur("SIG-101", "PromptInjectionBlocked", 9, {"src": "10.1.2.3", "act": "blocked"})
-    assert mesaj.startswith("CEF:0|FINMA|AutonomousAgentDefense|4.6|SIG-101|PromptInjectionBlocked|9|")
+    assert mesaj.startswith("CEF:0|FINMA|AutonomousAgentDefense|4.7.0|SIG-101|PromptInjectionBlocked|9|")
     assert "src=10.1.2.3 act=blocked" in mesaj
 
 def test_102_cef_siem_ayrac_karakter_enjeksiyon_sanitizasyonu() -> None:
@@ -1057,7 +1057,7 @@ def test_103_cef_siem_bos_uzanti_sozlugu_sinir_durumu() -> None:
     from finma_v46_unified_enterprise import CefSiemLoglayici
 
     mesaj = CefSiemLoglayici.cef_olustur("SIG-103", "Heartbeat", 1, {})
-    assert mesaj == "CEF:0|FINMA|AutonomousAgentDefense|4.6|SIG-103|Heartbeat|1|"
+    assert mesaj == "CEF:0|FINMA|AutonomousAgentDefense|4.7.0|SIG-103|Heartbeat|1|"
 
 def test_104_rate_limiter_normal_trafik_izin_dogrulamasi() -> None:
     from finma_v46_unified_enterprise import HizSinirlayiciKalkan
@@ -1128,7 +1128,7 @@ def test_110_tam_sistem_110_test_uc_uca_guvenlik_orkestrasyonu() -> None:
 
     cef = CefSiemLoglayici.cef_olustur("SIG-200", "AuthorizedAccess", 2, {"hash": karar.olay_ozeti_hash[:16]})
     zincir.olay_ekle("ACCESS_GRANTED", cef)
-    assert zincir.zincir_gecerli_mi() is True# --- PAKET 12: CANLI ORTAM SERTLEŞTİRME (LRU BELLEK, PAYLOAD SINIRI, THREAD LOCK & KALICI JSONL) (E121 - E130) ---
+    assert zincir.zincir_gecerli_mi() is True# --- PAKET 12: CANLI ORTAM SERTLEÅTÄ°RME (LRU BELLEK, PAYLOAD SINIRI, THREAD LOCK & KALICI JSONL) (E121 - E130) ---
 
 def test_121_asiri_uzun_payload_dos_korumasi_ve_sla_hizi() -> None:
     kalkan = AntiAjanSavunmaKalkani(key="dos_limit_key")
@@ -1223,7 +1223,7 @@ def test_130_canli_ortam_sertlestirme_uc_uca_dogrulama(tmp_path) -> None:
     assert rl.istek_izinli_mi("PROD-AGENT") is True
     assert kalkan.istegi_degerlendir("PROD-AGENT", "/v4/execute", "Y" * 50000, False).izin_verildi_mi is False
     zincir.olay_ekle("DOS_BLOCKED", CefSiemLoglayici.cef_olustur("SIG-DOS-413", "PayloadSizeExceeded", 8, {"cid": "PROD-AGENT"}))
-    assert AdliGunlukZinciri(dosya_yolu=yol).zincir_gecerli_mi() is True# --- PAKET 13: B2B ENTERPRISE API GATEWAY, MULTI-TENANT LİSANS VE KOTA TESTLERİ (E131 - E140) ---
+    assert AdliGunlukZinciri(dosya_yolu=yol).zincir_gecerli_mi() is True# --- PAKET 13: B2B ENTERPRISE API GATEWAY, MULTI-TENANT LÄ°SANS VE KOTA TESTLERÄ° (E131 - E140) ---
 
 def test_131_b2b_lisans_anahtari_uretme_ve_dogrulama() -> None:
     from finma_enterprise_gateway import KurumsalLisansYoneticisi
