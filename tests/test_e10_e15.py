@@ -1,4 +1,4 @@
-import os
+﻿import os
 import tempfile
 import threading
 import unittest
@@ -34,7 +34,12 @@ class TestFinmaDefenseE10ToE15(unittest.TestCase):
         with open(rogue_target, "w", encoding="utf-8") as f:
             f.write("#!/bin/sh\n")
         fake_python_link = os.path.join(self.tmp_dir.name, "python3")
-        os.symlink(rogue_target, fake_python_link)
+        try:
+            os.symlink(rogue_target, fake_python_link)
+        except OSError as e:
+            if getattr(e, 'winerror', None) == 1314:
+                self.skipTest('Windows symlink yetkisi yok')
+            raise
 
         cfg = DefenseConfig(
             mode="ACTIVE_ENFORCE",

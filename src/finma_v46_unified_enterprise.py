@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 import threading
 import ast, base64, hashlib, hmac, json, re, secrets, time
 from collections import deque
@@ -292,7 +292,7 @@ class CefSiemLoglayici:
     @staticmethod
     def cef_olustur(imza_id: str, olay_adi: str, siddet: int, uzantilar: Dict[str, str]) -> str:
         guvenli_uzanti = " ".join(f"{k}={str(v).replace('|', '_').replace('=', '_')}" for k, v in uzantilar.items())
-        return f"CEF:0|FINMA|AutonomousAgentDefense|4.6|{imza_id}|{olay_adi}|{siddet}|{guvenli_uzanti}".strip()
+        return f"CEF:0|FINMA|AutonomousAgentDefense|4.7.0|{imza_id}|{olay_adi}|{siddet}|{guvenli_uzanti}".strip()
 
 class HizSinirlayiciKalkan:
     def __init__(self, pencere_sn: float = 1.0, maks_istek: int = 10) -> None:
