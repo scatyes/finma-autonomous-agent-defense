@@ -1,6 +1,7 @@
 # FINMA v4.7.0 Enterprise Autonomous Agent Cyber Defense Core & B2B Gateway
 
-![FINMA v4.6 Enterprise CI & IP Guard](https://github.com)
+[![FINMA v4.7 Enterprise CI & IP Guard](https://shields.io)](./.github)
+
 
 Zero-dependency, multi-layer Autonomous Agent Cyber Defense Kernel and Multi-Tenant B2B REST API Gateway aligned with **FINMA** and **Swiss NCSC / BACS** operational resilience standards.
 
