@@ -15,3 +15,5 @@ dist_obf/
 dist_obf_ent/
 dist_obf_poc/
 pyarmor.bug.log
+
+.env.local
