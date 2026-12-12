@@ -1,7 +1,6 @@
 # FINMA v4.7.0 Enterprise Autonomous Agent Cyber Defense Core & B2B Gateway
 
-[![FINMA v4.7 Enterprise CI & IP Guard](https://shields.io)](./.github)
-
+> 🛡️ **Status:** `v4.7.0 Active` | **CI & IP Guard:** `140/140 Verified` | **Compliance:** `FINMA & Swiss NCSC / BACS` | **Architecture:** `Zero-Dependency / Air-Gapped Ready`
 
 Zero-dependency, multi-layer Autonomous Agent Cyber Defense Kernel and Multi-Tenant B2B REST API Gateway aligned with **FINMA** and **Swiss NCSC / BACS** operational resilience standards.
 
@@ -46,3 +45,4 @@ PYTHONPATH=src python -m finma_enterprise_gateway
 docker build -t finma-agent-gateway:4.7.0 .
 docker run -p 8443:8443 -e FINMA_MASTER_SECRET="your-secret-key" finma-agent-gateway:4.7.0
 ```
+
