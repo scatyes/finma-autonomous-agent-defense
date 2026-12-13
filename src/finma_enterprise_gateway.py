@@ -219,7 +219,7 @@ def sunucuyu_baslat(
         server.socket = ssl_ctx.wrap_socket(server.socket, server_side=True)
         protocol = "https"
 
-    print(f"[FINMA v4.7.0 Gateway] Mode={env_mode.upper()} | Listening on {protocol}://{bind_host}:{bind_port}")
+    print(f"[FINMA v4.7.2 Gateway] Mode={env_mode.upper()} | Listening on {protocol}://{bind_host}:{bind_port}")
 
     if env_mode != "production":
         demo_key = ctx.lisans_yoneticisi.musteri_kaydet(
