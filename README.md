@@ -1,10 +1,10 @@
 # FINMA v4.7.2 Enterprise Autonomous Agent Cyber Defense Core & B2B Gateway
 
-![FINMA v4.6 Enterprise CI & IP Guard](https://github.com)
+> ğŸ›¡ï¸ **Status:** `v4.7.2 Active` | **CI & IP Guard:** `140/140 Verified` | **Compliance:** `FINMA & Swiss NCSC / BACS` | **Architecture:** `Zero-Dependency / Air-Gapped Ready`
 
 Zero-dependency, multi-layer Autonomous Agent Cyber Defense Kernel and Multi-Tenant B2B REST API Gateway aligned with **FINMA** and **Swiss NCSC / BACS** operational resilience standards.
 
-**Proprietary IP License:** `PROPRIETARY IP LICENSE v6.1-SIL` â€” **Engin KALFA (TÃ¼rkiye Cumhuriyeti)** | *Epistemik Aksiyoloji KÃ¼ratÃ¶rÃ¼*
+**Proprietary IP License:** `PROPRIETARY IP LICENSE v6.1-SIL` Ã¢â‚¬â€ **Engin KALFA (TÃƒÂ¼rkiye Cumhuriyeti)** | *Epistemik Aksiyoloji KÃƒÂ¼ratÃƒÂ¶rÃƒÂ¼*
 
 ---
 
@@ -21,14 +21,14 @@ Zero-dependency, multi-layer Autonomous Agent Cyber Defense Kernel and Multi-Ten
 
 | Suite | Coverage | Tests | Status |
 | :--- | :--- | :---: | :---: |
-| **E01â€“E15** | Core 7-layer enterprise baseline, IP guard, Zero-Trust & Tarpit verification | 15 | Verified |
-| **E16â€“E45** | Adversarial mutation, AST scanning, EDR matrix, multi-thread concurrency & immutability | 30 | Verified |
-| **E46â€“E65** | Arabic (`AR`), English (`EN`) & trilingual (`TR/AR/EN`) prompt injection & HashJack defense | 20 | Verified |
-| **E66â€“E75** | Base64, URL-encoding (`%XX`) & Cyrillic/Greek Unicode homoglyph neutralization | 10 | Verified |
-| **E76â€“E85** | Extended AST (`__import__`, `subprocess`, `pickle`), `<500 ms` SLA & TTL boundary | 10 | Verified |
-| **E86â€“E110** | SHA-256 forensic ledger tamper detection, IPv6 SSRF block, CEF SIEM & rate limiter | 25 | Verified |
-| **E111â€“E130** | Filesystem `realpath` sandbox, SHA-256 whitelist, LRU cap, 4 KB DoS limit & JSONL recovery | 20 | Verified |
-| **E131â€“E140** | Multi-tenant B2B API Gateway, HMAC license keys, tenant quotas & HTTP REST endpoints | 10 | Verified |
+| **E01Ã¢â‚¬â€œE15** | Core 7-layer enterprise baseline, IP guard, Zero-Trust & Tarpit verification | 15 | Verified |
+| **E16Ã¢â‚¬â€œE45** | Adversarial mutation, AST scanning, EDR matrix, multi-thread concurrency & immutability | 30 | Verified |
+| **E46Ã¢â‚¬â€œE65** | Arabic (`AR`), English (`EN`) & trilingual (`TR/AR/EN`) prompt injection & HashJack defense | 20 | Verified |
+| **E66Ã¢â‚¬â€œE75** | Base64, URL-encoding (`%XX`) & Cyrillic/Greek Unicode homoglyph neutralization | 10 | Verified |
+| **E76Ã¢â‚¬â€œE85** | Extended AST (`__import__`, `subprocess`, `pickle`), `<500 ms` SLA & TTL boundary | 10 | Verified |
+| **E86Ã¢â‚¬â€œE110** | SHA-256 forensic ledger tamper detection, IPv6 SSRF block, CEF SIEM & rate limiter | 25 | Verified |
+| **E111Ã¢â‚¬â€œE130** | Filesystem `realpath` sandbox, SHA-256 whitelist, LRU cap, 4 KB DoS limit & JSONL recovery | 20 | Verified |
+| **E131Ã¢â‚¬â€œE140** | Multi-tenant B2B API Gateway, HMAC license keys, tenant quotas & HTTP REST endpoints | 10 | Verified |
 
 ---
 
@@ -42,6 +42,13 @@ PYTHONPATH=src pytest -v tests/test_finma_v46_15_suite.py
 PYTHONPATH=src python -m finma_enterprise_gateway
 
 # Build and run containerized On-Premise / Air-Gapped Gateway
+<<<<<<< HEAD
 docker build -t finma-agent-gateway:4.7.2 .
 docker run -p 8443:8443 -e FINMA_MASTER_SECRET="your-secret-key" finma-agent-gateway:4.7.2
 ```
+=======
+docker build -t finma-agent-gateway:4.7.2 .
+docker run -p 8443:8443 -e FINMA_MASTER_SECRET="your-secret-key" finma-agent-gateway:4.7.2
+```
+
+>>>>>>> ebe962ac5aca00f864e019d358f816aa834d0750
