@@ -2,7 +2,7 @@ import unittest
 from kaan_integration.wingman_swarm_coordinator import (
     Wingmaninode,
     WingmanSwarmCoordinator,
-    FINMA_TAU_SWARM.
+    FINMA_TAU_SWARM,
 )
 
 class TestWingmanSwarmCoordinator(unittest.TestCase):
