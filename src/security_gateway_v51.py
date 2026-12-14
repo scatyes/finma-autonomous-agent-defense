@@ -45,7 +45,7 @@ class DeobfuscationNormalizer:
                             layers.append("HEX")
                     except (ValueError, UnicodeDecodeError):
                         pass
-            if dec is None and len(s) >= 12:
+            if dec is None and len(s) >= 8:
                 rev = s[::-1]
                 if any(t in rev for t in ("import ", "eval(", "exec(", "subprocess", "os.system")):
                     dec = unicodedata.normalize("NFKC", rev)
