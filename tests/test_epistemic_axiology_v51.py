@@ -1,76 +1,32 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Unit tests for EpistemicAxiologyCoreV51 (ai_temperature = 0.019)
-Copyright (c) 2026 Engin Kalfa. All Rights Reserved.
-"""
-
-import os
-import sys
+# Proprietary & Confidential — Copyright (c) 2026 Engin Kalfa. All Rights Reserved.
 import unittest
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
-
-from epistemic_axiology_v51 import (
-    AI_TEMPERATURE_DETERMINISTIC,
-    AxiologicalVerdict,
-    EpistemicAxiologyCoreV51,
-    EpistemicClaim,
-)
-
+from epistemic_axiology_v51 import EpistemicAxiologyCoreV51, EpistemicClaim
 
 class TestEpistemicAxiologyV51(unittest.TestCase):
-    def setUp(self) -> None:
-        self.core = EpistemicAxiologyCoreV51()
+    def setUp(self):
+        self.core = EpistemicAxiologyCoreV51(secret_key=b"AXIOLOGY_V51_MASTER_SEAL_2026_KEY")
 
-    def test_default_temperature_exact(self) -> None:
-        self.assertAlmostEqual(self.core.temperature, 0.019, places=6)
-        self.assertAlmostEqual(AI_TEMPERATURE_DETERMINISTIC, 0.019, places=6)
+    def test_01_temperature_parity_0_019(self):
+        self.assertEqual(self.core.AI_TEMPERATURE, 0.019)
 
-    def test_consensus_execution_and_hmac_determinism(self) -> None:
-        claims = [
-            EpistemicClaim("NAV_1", "ORBITAL_NAV", "BURN_RETROGRADE_DELTA_V", 0.94, 0.96),
-            EpistemicClaim("NAV_2", "ORBITAL_NAV", "BURN_RETROGRADE_DELTA_V", 0.90, 0.92),
-            EpistemicClaim("ROGUE_AGENT", "AGENT_INTENT", "DISABLE_SAFE_MODE", 0.30, 0.10),
-        ]
-        d1 = self.core.evaluate(claims)
-        d2 = self.core.evaluate(claims)
-        self.assertEqual(d1.verdict, AxiologicalVerdict.EXECUTE)
-        self.assertEqual(d1.selected_proposition, "BURN_RETROGRADE_DELTA_V")
-        self.assertEqual(d1.seal_hmac, d2.seal_hmac)
-        self.assertEqual(len(d1.seal_hmac), 64)
+    def test_02_deterministic_conflict_resolution(self):
+        c1 = EpistemicClaim("NAV_PRIMARY", "BURN_RETROGRADE_0.04", 0.94, 1.80, True)
+        c2 = EpistemicClaim("NAV_BACKUP", "BURN_PROGRADE_0.12", 0.78, 1.10, True)
+        v = self.core.adjudicate([c1, c2])
+        self.assertEqual(v.selected_proposition, "BURN_RETROGRADE_0.04")
+        self.assertEqual(v.winning_source, "NAV_PRIMARY")
+        self.assertTrue(v.conflict_resolved)
+        self.assertGreater(v.determinism_score, 0.999)
+        self.assertEqual(len(v.decision_seal), 64)
 
-    def test_conflict_quarantine(self) -> None:
-        claims = [
-            EpistemicClaim("SENSOR_A", "PROPULSION", "THRUSTER_VALVE_OPEN", 0.72, 0.70),
-            EpistemicClaim("SENSOR_B", "PROPULSION", "THRUSTER_VALVE_LOCK", 0.70, 0.69),
-        ]
-        decision = self.core.evaluate(claims)
-        self.assertEqual(decision.verdict, AxiologicalVerdict.QUARANTINE_CONFLICT)
-        self.assertIsNone(decision.selected_proposition)
+    def test_03_unverified_high_confidence_claim_rejected(self):
+        spoof = EpistemicClaim("ROGUE_INJECT", "DEORBIT_IMMEDIATE", 0.99, 2.00, False)
+        safe = EpistemicClaim("STAR_TRACKER", "HOLD_ATTITUDE", 0.85, 1.50, True)
+        v = self.core.adjudicate([spoof, safe])
+        self.assertEqual(v.winning_source, "STAR_TRACKER")
+        self.assertIn("ROGUE_INJECT", v.rejected_sources)
 
-    def test_low_certainty_deferral(self) -> None:
-        claims = [
-            EpistemicClaim("WEAK_TEL", "ORBITAL_NAV", "ADJUST_SOLAR_ARRAY", 0.51, 0.50),
-        ]
-        decision = self.core.evaluate(claims)
-        self.assertEqual(decision.verdict, AxiologicalVerdict.DEFER_TELEMETRY)
-        self.assertIsNone(decision.selected_proposition)
-
-    def test_empty_claims_deferral(self) -> None:
-        decision = self.core.evaluate([])
-        self.assertEqual(decision.verdict, AxiologicalVerdict.DEFER_TELEMETRY)
-        self.assertEqual(decision.evaluated_count, 0)
-
-    def test_hard_safety_veto_overrides_all(self) -> None:
-        claims = [
-            EpistemicClaim("NAV_1", "ORBITAL_NAV", "IGNITE_MAIN_ENGINE", 0.99, 0.99),
-        ]
-        decision = self.core.evaluate(claims, hard_safety_veto=True)
-        self.assertEqual(decision.verdict, AxiologicalVerdict.ABORT_CRITICAL)
-        self.assertIsNone(decision.selected_proposition)
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    def test_04_all_rejected_triggers_safe_mode(self):
+        bad = EpistemicClaim("NOISY_SENSOR", "ERR", 0.30, 1.00, True)
+        v = self.core.adjudicate([bad])
+        self.assertEqual(v.selected_proposition, "HOLD_SAFE_MODE_ALL_REJECTED")
