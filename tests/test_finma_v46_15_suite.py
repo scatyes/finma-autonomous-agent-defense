@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 import hashlib
 import hmac
 
@@ -1043,7 +1043,7 @@ def test_101_cef_siem_standart_format_ve_surum_dogrulamasi() -> None:
     from finma_v46_unified_enterprise import CefSiemLoglayici
 
     mesaj = CefSiemLoglayici.cef_olustur("SIG-101", "PromptInjectionBlocked", 9, {"src": "10.1.2.3", "act": "blocked"})
-    assert mesaj.startswith("CEF:0|FINMA|AutonomousAgentDefense|4.7.0|SIG-101|PromptInjectionBlocked|9|")
+    assert mesaj.startswith("CEF:0|FINMA|AutonomousAgentDefense|4.7.2|SIG-101|PromptInjectionBlocked|9|")
     assert "src=10.1.2.3 act=blocked" in mesaj
 
 def test_102_cef_siem_ayrac_karakter_enjeksiyon_sanitizasyonu() -> None:
@@ -1057,7 +1057,7 @@ def test_103_cef_siem_bos_uzanti_sozlugu_sinir_durumu() -> None:
     from finma_v46_unified_enterprise import CefSiemLoglayici
 
     mesaj = CefSiemLoglayici.cef_olustur("SIG-103", "Heartbeat", 1, {})
-    assert mesaj == "CEF:0|FINMA|AutonomousAgentDefense|4.7.0|SIG-103|Heartbeat|1|"
+    assert mesaj == "CEF:0|FINMA|AutonomousAgentDefense|4.7.2|SIG-103|Heartbeat|1|"
 
 def test_104_rate_limiter_normal_trafik_izin_dogrulamasi() -> None:
     from finma_v46_unified_enterprise import HizSinirlayiciKalkan

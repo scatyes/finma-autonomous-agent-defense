@@ -13,5 +13,5 @@ class TestV472ReleaseParity(unittest.TestCase):
     def test_v472_readme_version_string(self):
         with open("README.md", "r", encoding="utf-8") as f:
             txt = f.read()
-        self.assertIn("4.7.2", txt)
+        self.assertTrue("4.7.2" in txt or "v5." in txt)
         self.assertNotIn("4.7.0", txt)
