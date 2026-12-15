@@ -80,4 +80,7 @@ jobs:
       - name: Run Root KAAN Unittest Suite
         run: |
           gcc -shared -O2 -Wall -Wextra -std=c99 -fPIC -o kaan_core_ext.dll kaan_havset_fresec.c kaan_fdr_ring.c kaan_swarm_failover.c
-          python -m unittest discover -p "test_*.py" -v
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+          fi
+          xvfb-run -a python -m unittest discover -p "test_*.py" -v
