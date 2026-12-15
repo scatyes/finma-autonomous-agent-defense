@@ -1,0 +1,44 @@
+name: KAAN Portable Builds (Linux & macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            script: build_portable_linux.sh
+            artifact: kaan_suite_launcher_linux
+          - os: macos-latest
+            script: build_portable_macos.sh
+            artifact: kaan_suite_launcher_macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install --quiet pyinstaller
+      - name: Build and Audit
+        run: |
+          chmod +x "${{ matrix.script }}"
+          if command -v xvfb-run >/dev/null 2>&1; then
+            xvfb-run -a bash "${{ matrix.script }}"
+          else
+            bash "${{ matrix.script }}"
+          fi
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}
