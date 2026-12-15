@@ -18,3 +18,6 @@ pyarmor.bug.log
 
 .env.local
 *.dll
+series_39_report.json
+sortie_39.jsonl
+sortie_latest.jsonl
