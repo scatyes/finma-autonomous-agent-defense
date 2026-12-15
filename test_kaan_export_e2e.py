@@ -20,15 +20,15 @@ class TestKaanExportE2E(unittest.TestCase):
                 try:
                     rep_p = tab.export_json("series_39_report.json", series_path=series_file)
                     log_p = tab.export_jsonl_log("sortie_39.jsonl", series_path=series_file)
+                    rep = json.loads(rep_p.read_text(encoding="utf-8"))
+                    proc = subprocess.run(
+                        [sys.executable, str(verifier), "--strict-seq", str(log_p)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
                 finally:
                     os.chdir(old_cwd)
-                rep = json.loads(rep_p.read_text(encoding="utf-8"))
-                proc = subprocess.run(
-                    [sys.executable, str(verifier), "--strict-seq", str(log_p)],
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
                 self.assertEqual(proc.returncode, 0)
                 audit = json.loads(proc.stdout)
         finally:

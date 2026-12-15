@@ -14,3 +14,5 @@ python kaan_suite_launcher.py --audit
 if ($LASTEXITCODE -ne 0) { throw "launcher --audit hatasi" }
 python -m unittest discover -p "test_*.py"
 if ($LASTEXITCODE -ne 0) { throw "unittest hatasi" }
+$dirty = git status --short
+if ($dirty) { Write-Output $dirty }
