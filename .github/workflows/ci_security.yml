@@ -79,4 +79,5 @@ jobs:
 
       - name: Run Root KAAN Unittest Suite
         run: |
+          gcc -shared -O2 -Wall -Wextra -std=c99 -fPIC -o kaan_core_ext.dll kaan_havset_fresec.c kaan_fdr_ring.c kaan_swarm_failover.c
           python -m unittest discover -p "test_*.py" -v
