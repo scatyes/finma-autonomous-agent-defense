@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 from kaan_havset_bridge import HavsetRcsInput
@@ -38,16 +40,23 @@ class KizilelmaWingmanTab(ttk.Frame):
                 failover += 1
             elif step.dispatch.approved:
                 primary += 1
+        rejected = len(SERIES_38) - approved
         report = {
             "count": len(SERIES_38),
             "approved": approved,
-            "rejected": len(SERIES_38) - approved,
+            "rejected": rejected,
             "primary": primary,
             "failover": failover,
             "last_seq": last_seq,
         }
         self.summary_var.set(
-            f"OK={approved} RED={report[\"rejected\"]} "
+            f"OK={approved} RED={rejected} "
             f"PRI={primary} FOVER={failover} SEQ={last_seq}"
         )
         return report
+
+    def export_json(self, out_path: str | Path) -> Path:
+        rep = self.run_series()
+        target = Path(out_path)
+        target.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
+        return target
