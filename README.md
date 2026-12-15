@@ -14,3 +14,10 @@
 
 ## License
 Proprietary & Confidential. See [`LICENSE`](LICENSE) for full legal terms.
+
+## KAAN x FINMA Core v5.3 (SIL Prototype)
+* **Core pipeline (`kaan_core_skeleton.h/.c/.py`):** Fail-closed 5-stage gate (`BUS -> FINMA -> SENSOR_HMD -> IWB -> RCS`, `stage_mask = 0x1F`).
+* **HMAC trace adapter (`kaan_core_adapter.py`):** Deterministic `evaluate_and_seal` trace with HMAC-SHA256 digest.
+* **HAVSET/FRESEC RCS budget (`kaan_rcs_budget.h/.c`, `kaan_rcs_budget_bridge.py`, `kaan_rcs_budget_tab.py`):** X/Ku frontal `200`, S frontal `220`, other `250 milli`.
+* **Synthetic thresholds:** Risk `<= 0.019` (`19 milli`), confidence `>= 0.985` (`985 milli`); `0.113` (`113 milli`) is rejected (`+94 milli`).
+* **Portable demo (`kaan_v5_app.py` / `KAAN_FINMA_v5.exe`):** 4 tabs (`Sensor Fuzyon`, `IWB Kapisi`, `TULGAR HMD`, `HAVSET/FRESEC RCS`), SHA-256 prefix `614DD7DF992A`.
