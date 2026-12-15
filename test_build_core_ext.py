@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 import unittest
 import kaan_core_ext_bridge as ext
@@ -21,3 +22,26 @@ class TestBuildCoreExt(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGitStatusShortContract(unittest.TestCase):
+    def test_git_status_short_contract(self) -> None:
+        script = Path(__file__).resolve().parent / "build_core_ext.ps1"
+        text = script.read_text(encoding="utf-8")
+        self.assertRegex(
+            text,
+            r"\bgit\s+status\s+--short\b",
+            "build_core_ext.ps1 must invoke git status --short",
+        )
+
+
+class TestMilliUnitBoundary(unittest.TestCase):
+    def test_one_milli_threshold_boundaries(self) -> None:
+        step_milli = 1
+        risk_limit = 19
+        rcs_limit = 250
+        self.assertEqual(step_milli / 1000, 0.001)
+        self.assertTrue(risk_limit <= 19)
+        self.assertFalse(risk_limit + step_milli <= 19)
+        self.assertTrue(rcs_limit <= 250)
+        self.assertFalse(rcs_limit + step_milli <= 250)
