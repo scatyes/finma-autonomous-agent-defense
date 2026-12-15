@@ -15,6 +15,32 @@ STAGE_IWB = 0x08
 STAGE_RCS = 0x10
 STAGE_MASK_ALL = 0x1F
 
+FNV1A_32_OFFSET = 0x811C9DC5
+FNV1A_32_PRIME = 0x01000193
+
+
+def fnv1a_32_hex(payload: str) -> str:
+    h = FNV1A_32_OFFSET
+    for b in payload.encode("utf-8"):
+        h ^= b
+        h = (h * FNV1A_32_PRIME) & 0xFFFFFFFF
+    return f"{h:08X}"
+
+
+def compute_step_seal(
+    prev_seal: str,
+    fdr_seq: int,
+    effective_rcs_milli: int,
+    stage_mask: int,
+    selected_node_id: int,
+    mission_approved: bool,
+) -> str:
+    raw = (
+        f"{prev_seal}|{fdr_seq}|{effective_rcs_milli}|"
+        f"{stage_mask:02X}|{selected_node_id}|{int(mission_approved)}"
+    )
+    return fnv1a_32_hex(raw)
+
 
 @dataclass(frozen=True)
 class WingmanSortieStep:
@@ -24,11 +50,33 @@ class WingmanSortieStep:
     fdr_seq: int
     stage_mask: int
     mission_approved: bool
+    prev_seal: str
+    seal_hex: str
+
+
+def verify_step_chain(steps: list[WingmanSortieStep]) -> bool:
+    expected_prev = "00000000"
+    for s in steps:
+        if s.prev_seal != expected_prev:
+            return False
+        calc = compute_step_seal(
+            s.prev_seal,
+            s.fdr_seq,
+            s.rcs.effective_rcs_milli,
+            s.stage_mask,
+            s.dispatch.selected_node_id,
+            s.mission_approved,
+        )
+        if s.seal_hex != calc:
+            return False
+        expected_prev = s.seal_hex
+    return True
 
 
 class KizilelmaCoordinator:
     def __init__(self) -> None:
         self.ring = NativeFdrRing()
+        self._last_seal = "00000000"
 
     def step(
         self,
@@ -56,6 +104,16 @@ class KizilelmaCoordinator:
         if rcs_res.approved:
             mask |= STAGE_RCS
         ok = bool((mask == STAGE_MASK_ALL) and dec.approved)
+        prev = self._last_seal
+        seal = compute_step_seal(
+            prev,
+            seq,
+            rcs_res.effective_rcs_milli,
+            mask,
+            dec.selected_node_id,
+            ok,
+        )
+        self._last_seal = seal
         return WingmanSortieStep(
             native_dll=native_available(),
             rcs=rcs_res,
@@ -63,4 +121,6 @@ class KizilelmaCoordinator:
             fdr_seq=seq,
             stage_mask=mask,
             mission_approved=ok,
+            prev_seal=prev,
+            seal_hex=seal,
         )

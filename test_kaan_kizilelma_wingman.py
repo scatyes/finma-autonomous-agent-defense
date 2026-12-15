@@ -1,9 +1,11 @@
+from dataclasses import replace
 import unittest
 from kaan_havset_bridge import HavsetRcsInput
 from kaan_kizilelma_wingman import (
     KizilelmaCoordinator,
     STAGE_IWB,
     STAGE_MASK_ALL,
+    verify_step_chain,
 )
 from kaan_swarm_failover_bridge import SwarmNodeState
 
@@ -20,6 +22,7 @@ class TestKizilelmaCoordinator(unittest.TestCase):
         self.assertEqual(res.dispatch.selected_callsign, "KIZILELMA-01")
         self.assertFalse(res.dispatch.failover_used)
         self.assertEqual(res.fdr_seq, 1)
+        self.assertEqual(len(res.seal_hex), 8)
 
     def test_ew_drop_hands_over_to_anka_backup(self):
         coord = KizilelmaCoordinator()
@@ -50,6 +53,19 @@ class TestKizilelmaCoordinator(unittest.TestCase):
         res = coord.step(rcs_in, kizilelma, anka)
         self.assertFalse(res.mission_approved)
         self.assertEqual(res.rcs.reason_code, 3)
+
+    def test_fnv1a_chain_verification_detects_tamper(self):
+        coord = KizilelmaCoordinator()
+        anka = SwarmNodeState(2, "ANKA-3-02", 990, 14, 700, 60)
+        steps = []
+        for val in (144, 149, 413):
+            rcs_in = HavsetRcsInput(0, 0, val, 0, 12, 990, 0)
+            kiz = SwarmNodeState(1, "KIZILELMA-01", 992, 12, val, 55)
+            steps.append(coord.step(rcs_in, kiz, anka))
+        self.assertTrue(verify_step_chain(steps))
+        tampered = list(steps)
+        tampered[1] = replace(tampered[1], seal_hex="DEADBEEF")
+        self.assertFalse(verify_step_chain(tampered))
 
 
 if __name__ == "__main__":
