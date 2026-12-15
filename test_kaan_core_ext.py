@@ -1,6 +1,9 @@
 import unittest
-from kaan_core_ext_bridge import eval_havset_auto, select_wingman_auto
-from kaan_fdr_bridge import FdrRingBuffer
+from kaan_core_ext_bridge import (
+    NativeFdrRing,
+    eval_havset_auto,
+    select_wingman_auto,
+)
 from kaan_havset_bridge import HavsetRcsInput
 from kaan_swarm_failover_bridge import SwarmNodeState
 
@@ -13,8 +16,8 @@ SERIES_MILLI = [
 
 
 class TestKaanCoreExtSeries(unittest.TestCase):
-    def test_series_38_rcs_and_fdr(self):
-        ring = FdrRingBuffer()
+    def test_series_38_rcs_and_native_fdr(self):
+        ring = NativeFdrRing()
         approvals = []
         for val in SERIES_MILLI:
             res = eval_havset_auto(HavsetRcsInput(0, 0, val, 0, 12, 990, 0))
@@ -25,6 +28,21 @@ class TestKaanCoreExtSeries(unittest.TestCase):
         self.assertEqual(sum(approvals), 37)
         self.assertFalse(approvals[3])
         self.assertEqual(ring.count, 38)
+        last = ring.latest()
+        self.assertIsNotNone(last)
+        self.assertEqual(last.seq, 38)
+        self.assertEqual(last.effective_rcs_milli, 144)
+
+    def test_native_fdr_wrap_around_64(self):
+        ring = NativeFdrRing()
+        for i in range(69):
+            res = eval_havset_auto(HavsetRcsInput(0, 0, 100 + i, 0, 12, 990, 0))
+            ring.push_result(res, 0)
+        self.assertEqual(ring.count, 64)
+        last = ring.latest()
+        self.assertIsNotNone(last)
+        self.assertEqual(last.seq, 69)
+        self.assertEqual(last.effective_rcs_milli, 168)
 
     def test_series_38_ew_failover(self):
         backup = SwarmNodeState(2, "ANKA-3-02", 990, 14, 700, 60)
