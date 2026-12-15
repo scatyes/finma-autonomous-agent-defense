@@ -9,6 +9,7 @@ TAB_SPECS = [
     ("IWB Kapisi", "kaan_iwb_tab", "IwbTab"),
     ("TULGAR HMD", "kaan_tulgar_tab", "TulgarTab"),
     ("HAVSET / FRESEC", "kaan_havset_tab", "HavsetFresecTab"),
+    ("KIZILELMA Kol", "kaan_kizilelma_tab", "KizilelmaWingmanTab"),
 ]
 
 def attach_tabs(notebook: ttk.Notebook) -> list[str]:

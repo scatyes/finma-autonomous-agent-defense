@@ -1,0 +1,53 @@
+import tkinter as tk
+from tkinter import ttk
+from kaan_havset_bridge import HavsetRcsInput
+from kaan_kizilelma_wingman import KizilelmaCoordinator
+from kaan_swarm_failover_bridge import SwarmNodeState
+
+SERIES_38 = [
+    144, 149, 158, 413, 143, 142, 151, 149, 146, 144,
+    148, 147, 149, 152, 147, 151, 147, 149, 149, 154,
+    147, 153, 137, 141, 140, 138, 139, 138, 137, 141,
+    140, 138, 141, 154, 137, 137, 140, 144,
+]
+
+
+class KizilelmaWingmanTab(ttk.Frame):
+    def __init__(self, master):
+        super().__init__(master)
+        self.coord = KizilelmaCoordinator()
+        self.summary_var = tk.StringVar(value="HAZIR")
+        ttk.Label(self, text="KIZILELMA-01 / ANKA-3-02 Kol Yonetimi").pack(anchor="w")
+        ttk.Button(self, text="38 Seri Kosusu", command=self.run_series).pack(anchor="w")
+        ttk.Label(self, textvariable=self.summary_var).pack(anchor="w")
+
+    def run_series(self) -> dict:
+        approved = 0
+        primary = 0
+        failover = 0
+        anka = SwarmNodeState(2, "ANKA-3-02", 990, 14, 700, 60)
+        last_seq = 0
+        for val in SERIES_38:
+            rcs_in = HavsetRcsInput(0, 0, val, 0, 12, 990, 0)
+            kizilelma = SwarmNodeState(1, "KIZILELMA-01", 992, 12, val, 55)
+            step = self.coord.step(rcs_in, kizilelma, anka)
+            last_seq = step.fdr_seq
+            if step.mission_approved:
+                approved += 1
+            if step.dispatch.failover_used:
+                failover += 1
+            elif step.dispatch.approved:
+                primary += 1
+        report = {
+            "count": len(SERIES_38),
+            "approved": approved,
+            "rejected": len(SERIES_38) - approved,
+            "primary": primary,
+            "failover": failover,
+            "last_seq": last_seq,
+        }
+        self.summary_var.set(
+            f"OK={approved} RED={report[\"rejected\"]} "
+            f"PRI={primary} FOVER={failover} SEQ={last_seq}"
+        )
+        return report
