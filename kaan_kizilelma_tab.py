@@ -17,6 +17,8 @@ SERIES_39 = [
     140, 138, 141, 154, 137, 137, 140, 144, 286,
 ]
 SERIES_38 = SERIES_39
+MIN_MILLI = 0
+MAX_MILLI = 1000
 
 
 def load_series_file(path: str | Path = "series_milli.txt") -> list[int]:
@@ -26,6 +28,9 @@ def load_series_file(path: str | Path = "series_milli.txt") -> list[int]:
     vals = [int(tok) for tok in target.read_text(encoding="utf-8").split()]
     if not vals:
         raise ValueError("series file is empty")
+    for v in vals:
+        if v < MIN_MILLI or v > MAX_MILLI:
+            raise ValueError(f"sample out of range: {v}")
     return vals
 
 

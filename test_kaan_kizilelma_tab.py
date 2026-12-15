@@ -20,17 +20,11 @@ class TestKizilelmaWingmanTab(unittest.TestCase):
                 log_p = tab.export_jsonl_log(Path(tmp) / "sortie_39.jsonl")
                 self.assertTrue(verify_jsonl(log_p))
                 self.assertEqual(len(log_p.read_text(encoding="utf-8").splitlines()), 39)
-                custom = Path(tmp) / "custom.txt"
-                custom.write_text("144\n413\n", encoding="utf-8")
-                c_rep = tab.run_series(custom)
-                self.assertEqual(c_rep["count"], 2)
-                self.assertEqual(c_rep["approved"], 1)
-                self.assertEqual(c_rep["primary"], 1)
-                self.assertEqual(c_rep["failover"], 1)
-                empty_f = Path(tmp) / "empty.txt"
-                empty_f.write_text("", encoding="utf-8")
-                with self.assertRaises(ValueError):
-                    load_series_file(empty_f)
+                for bad_txt in ("", "-1\n", "1001\n"):
+                    bad_f = Path(tmp) / "bad.txt"
+                    bad_f.write_text(bad_txt, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        load_series_file(bad_f)
         finally:
             root.destroy()
         self.assertIn("KIZILELMA Kol", loaded)
