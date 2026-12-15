@@ -12,6 +12,8 @@ class TestKaanLauncherAudit(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0)
         data = json.loads(proc.stdout)
+        self.assertTrue(data["native_dll"])
+        self.assertEqual(data["series_count"], 39)
         self.assertIn("KIZILELMA Kol", data["loaded_tabs"])
         audit = data["log_audit"]
         self.assertTrue(audit["valid"])

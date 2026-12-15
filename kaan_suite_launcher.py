@@ -2,7 +2,8 @@ import importlib, json, sys, tempfile
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
-from kaan_kizilelma_tab import KizilelmaWingmanTab
+import kaan_core_ext_bridge as ext
+from kaan_kizilelma_tab import KizilelmaWingmanTab, load_series_file
 from kaan_verify_log import audit_jsonl
 
 TAB_SPECS = [
@@ -30,6 +31,7 @@ def attach_tabs(notebook: ttk.Notebook) -> list[str]:
 
 
 def run_audit() -> tuple[int, dict]:
+    series_vals = load_series_file()
     root = tk.Tk()
     root.withdraw()
     try:
@@ -41,7 +43,12 @@ def run_audit() -> tuple[int, dict]:
             code, rep = audit_jsonl(log_p, strict_seq=True)
     finally:
         root.destroy()
-    return code, {"loaded_tabs": loaded, "log_audit": rep}
+    return code, {
+        "native_dll": ext.native_available(),
+        "series_count": len(series_vals),
+        "loaded_tabs": loaded,
+        "log_audit": rep,
+    }
 
 
 def main() -> None:
