@@ -1,0 +1,40 @@
+import importlib
+import sys
+import tkinter as tk
+from tkinter import ttk
+
+TAB_SPECS = [
+    ("Canli Senaryo", "kaan_live_scenario_tab", "LiveScenarioTab"),
+    ("Sensor Fuzyon", "kaan_sensor_fusion_tab", "SensorFusionTab"),
+    ("IWB Kapisi", "kaan_iwb_tab", "IwbTab"),
+    ("TULGAR HMD", "kaan_tulgar_tab", "TulgarTab"),
+    ("HAVSET / FRESEC", "kaan_havset_tab", "HavsetFresecTab"),
+]
+
+def attach_tabs(notebook: ttk.Notebook) -> list[str]:
+    loaded: list[str] = []
+    for title, mod_name, cls_name in TAB_SPECS:
+        try:
+            mod = importlib.import_module(mod_name)
+            cls = getattr(mod, cls_name)
+            tab = cls(notebook)
+            notebook.add(tab, text=title)
+            loaded.append(title)
+        except Exception:
+            continue
+    return loaded
+
+def main() -> None:
+    root = tk.Tk()
+    root.title("KAAN x FINMA Core v5.3")
+    nb = ttk.Notebook(root)
+    nb.pack(fill="both", expand=True)
+    loaded = attach_tabs(nb)
+    if "--smoke" in sys.argv:
+        print("LOADED_TABS:", loaded)
+        root.destroy()
+        return
+    root.mainloop()
+
+if __name__ == "__main__":
+    main()
