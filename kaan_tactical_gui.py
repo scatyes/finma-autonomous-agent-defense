@@ -1,6 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
 from kaan_live_scenario_tab import LiveScenarioTab
+from kaan_sensor_fusion_tab import SensorFusionTab
+from kaan_iwb_tab import IwbGateTab
+from kaan_tulgar_tab import TulgarHmdTab
 
 class KaanTacticalGUI(tk.Tk):
     def __init__(self):
@@ -11,6 +14,12 @@ class KaanTacticalGUI(tk.Tk):
         self.notebook.pack(fill='both', expand=True)
         self.live_tab = LiveScenarioTab(self.notebook)
         self.notebook.add(self.live_tab, text='Canli Senaryo Runner')
+        self.fusion_tab = SensorFusionTab(self.notebook)
+        self.notebook.add(self.fusion_tab, text='Sensor Fuzyon')
+        self.iwb_tab = IwbGateTab(self.notebook)
+        self.notebook.add(self.iwb_tab, text='Silah Yuvasi (IWB)')
+        self.tulgar_tab = TulgarHmdTab(self.notebook)
+        self.notebook.add(self.tulgar_tab, text='TULGAR HMD')
 
 if __name__ == '__main__':
     app = KaanTacticalGUI()
