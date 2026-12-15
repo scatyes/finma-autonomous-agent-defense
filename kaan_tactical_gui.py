@@ -39,3 +39,19 @@ def attach_kaan_tabs(notebook):
         if title not in existing:
             mod = __import__(mod_name, fromlist=[cls_name])
             notebook.add(getattr(mod, cls_name)(notebook), text=title)
+
+# KAAN_V5_DEMO_LAUNCHER
+def apply_v5_demo(notebook):
+    from kaan_rcs_budget_bridge import RcsBudgetSample
+    attach_kaan_tabs(notebook)
+    results = {}
+    for tab_id in notebook.tabs():
+        title = notebook.tab(tab_id, 'text')
+        widget = notebook.nametowidget(tab_id)
+        if title == 'HAVSET/FRESEC RCS' and hasattr(widget, 'apply_sample'):
+            sample = RcsBudgetSample(12000, 0, 100, 180, 90, 19, 985, emcon_active=True)
+            verdict = widget.apply_sample(sample)
+            results[title] = 'ONAY' if verdict.approved else verdict.reason
+        else:
+            results[title] = 'HAZIR'
+    return results
