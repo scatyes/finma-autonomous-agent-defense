@@ -76,3 +76,7 @@ jobs:
           fi
           python -u tests/yuk_testi_3_etap_500.py "$API_KEY"
           kill $GW_PID || true
+
+      - name: Run Root KAAN Unittest Suite
+        run: |
+          python -m unittest discover -p "test_*.py" -v
