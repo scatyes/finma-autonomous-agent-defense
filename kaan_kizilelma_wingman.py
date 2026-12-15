@@ -1,4 +1,6 @@
 from dataclasses import dataclass
+import json
+from pathlib import Path
 from kaan_core_ext_bridge import (
     NativeFdrRing,
     eval_havset_auto,
@@ -53,6 +55,19 @@ class WingmanSortieStep:
     prev_seal: str
     seal_hex: str
 
+    def to_dict(self) -> dict:
+        return {
+            "fdr_seq": self.fdr_seq,
+            "effective_rcs_milli": self.rcs.effective_rcs_milli,
+            "stage_mask": f"{self.stage_mask:02X}",
+            "selected_node_id": self.dispatch.selected_node_id,
+            "selected_callsign": self.dispatch.selected_callsign,
+            "failover_used": self.dispatch.failover_used,
+            "mission_approved": self.mission_approved,
+            "prev_seal": self.prev_seal,
+            "seal_hex": self.seal_hex,
+        }
+
 
 def verify_step_chain(steps: list[WingmanSortieStep]) -> bool:
     expected_prev = "00000000"
@@ -73,8 +88,43 @@ def verify_step_chain(steps: list[WingmanSortieStep]) -> bool:
     return True
 
 
+def export_jsonl(steps: list[WingmanSortieStep], out_path: str | Path) -> Path:
+    target = Path(out_path)
+    lines = [json.dumps(s.to_dict(), separators=(",", ":")) for s in steps]
+    body = ("\n".join(lines) + "\n") if lines else ""
+    target.write_text(body, encoding="utf-8")
+    return target
+
+
+def verify_jsonl(log_path: str | Path) -> bool:
+    target = Path(log_path)
+    raw_lines = [ln for ln in target.read_text(encoding="utf-8").splitlines() if ln]
+    expected_prev = "00000000"
+    for ln in raw_lines:
+        rec = json.loads(ln)
+        if rec["prev_seal"] != expected_prev:
+            return False
+        mask_val = int(rec["stage_mask"], 16)
+        calc = compute_step_seal(
+            rec["prev_seal"],
+            int(rec["fdr_seq"]),
+            int(rec["effective_rcs_milli"]),
+            mask_val,
+            int(rec["selected_node_id"]),
+            bool(rec["mission_approved"]),
+        )
+        if rec["seal_hex"] != calc:
+            return False
+        expected_prev = rec["seal_hex"]
+    return True
+
+
 class KizilelmaCoordinator:
     def __init__(self) -> None:
+        self.ring = NativeFdrRing()
+        self._last_seal = "00000000"
+
+    def reset(self) -> None:
         self.ring = NativeFdrRing()
         self._last_seal = "00000000"
 
