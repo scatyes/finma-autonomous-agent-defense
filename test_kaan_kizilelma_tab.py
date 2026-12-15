@@ -2,12 +2,12 @@ import json, tempfile, time, tkinter as tk, unittest
 from pathlib import Path
 from tkinter import ttk
 from kaan_havset_bridge import HavsetRcsInput
-from kaan_kizilelma_tab import KizilelmaWingmanTab
+from kaan_kizilelma_tab import KizilelmaWingmanTab, load_series_file
 from kaan_kizilelma_wingman import KizilelmaCoordinator, verify_jsonl
 import kaan_suite_launcher as launcher
 from kaan_swarm_failover_bridge import SwarmNodeState
 class TestKizilelmaWingmanTab(unittest.TestCase):
-    def test_tab_attached_and_exports_39(self):
+    def test_tab_attached_and_runtime_series_loader(self):
         root = tk.Tk()
         root.withdraw()
         try:
@@ -20,6 +20,17 @@ class TestKizilelmaWingmanTab(unittest.TestCase):
                 log_p = tab.export_jsonl_log(Path(tmp) / "sortie_39.jsonl")
                 self.assertTrue(verify_jsonl(log_p))
                 self.assertEqual(len(log_p.read_text(encoding="utf-8").splitlines()), 39)
+                custom = Path(tmp) / "custom.txt"
+                custom.write_text("144\n413\n", encoding="utf-8")
+                c_rep = tab.run_series(custom)
+                self.assertEqual(c_rep["count"], 2)
+                self.assertEqual(c_rep["approved"], 1)
+                self.assertEqual(c_rep["primary"], 1)
+                self.assertEqual(c_rep["failover"], 1)
+                empty_f = Path(tmp) / "empty.txt"
+                empty_f.write_text("", encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_series_file(empty_f)
         finally:
             root.destroy()
         self.assertIn("KIZILELMA Kol", loaded)

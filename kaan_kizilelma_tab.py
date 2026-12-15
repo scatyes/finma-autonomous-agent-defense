@@ -19,6 +19,16 @@ SERIES_39 = [
 SERIES_38 = SERIES_39
 
 
+def load_series_file(path: str | Path = "series_milli.txt") -> list[int]:
+    target = Path(path)
+    if not target.exists():
+        return list(SERIES_39)
+    vals = [int(tok) for tok in target.read_text(encoding="utf-8").split()]
+    if not vals:
+        raise ValueError("series file is empty")
+    return vals
+
+
 class KizilelmaWingmanTab(ttk.Frame):
     def __init__(self, master):
         super().__init__(master)
@@ -26,17 +36,18 @@ class KizilelmaWingmanTab(ttk.Frame):
         self.last_steps = []
         self.summary_var = tk.StringVar(value="HAZIR")
         ttk.Label(self, text="KIZILELMA-01 / ANKA-3-02 Kol Yonetimi").pack(anchor="w")
-        ttk.Button(self, text="39 Seri Kosusu", command=self.run_series).pack(anchor="w")
+        ttk.Button(self, text="Seri Kosusu", command=self.run_series).pack(anchor="w")
         ttk.Label(self, textvariable=self.summary_var).pack(anchor="w")
 
-    def run_series(self) -> dict:
+    def run_series(self, series_path: str | Path | None = None) -> dict:
         self.coord.reset()
+        values = load_series_file(series_path) if series_path is not None else load_series_file()
         approved = 0
         primary = 0
         failover = 0
         anka = SwarmNodeState(2, "ANKA-3-02", 990, 14, 700, 60)
         steps = []
-        for val in SERIES_39:
+        for val in values:
             rcs_in = HavsetRcsInput(0, 0, val, 0, 12, 990, 0)
             kizilelma = SwarmNodeState(1, "KIZILELMA-01", 992, 12, val, 55)
             step = self.coord.step(rcs_in, kizilelma, anka)
@@ -48,12 +59,12 @@ class KizilelmaWingmanTab(ttk.Frame):
             elif step.dispatch.approved:
                 primary += 1
         self.last_steps = steps
-        rejected = len(SERIES_39) - approved
+        rejected = len(values) - approved
         last_seq = steps[-1].fdr_seq if steps else 0
         final_seal = steps[-1].seal_hex if steps else "00000000"
         chain_valid = verify_step_chain(steps)
         report = {
-            "count": len(SERIES_39),
+            "count": len(values),
             "approved": approved,
             "rejected": rejected,
             "primary": primary,
@@ -68,12 +79,12 @@ class KizilelmaWingmanTab(ttk.Frame):
         )
         return report
 
-    def export_json(self, out_path: str | Path) -> Path:
-        rep = self.run_series()
+    def export_json(self, out_path: str | Path, series_path: str | Path | None = None) -> Path:
+        rep = self.run_series(series_path=series_path)
         target = Path(out_path)
         target.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
         return target
 
-    def export_jsonl_log(self, out_path: str | Path) -> Path:
-        self.run_series()
+    def export_jsonl_log(self, out_path: str | Path, series_path: str | Path | None = None) -> Path:
+        self.run_series(series_path=series_path)
         return export_jsonl(self.last_steps, out_path)
