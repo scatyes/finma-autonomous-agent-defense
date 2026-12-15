@@ -40,9 +40,23 @@ class KizilelmaWingmanTab(ttk.Frame):
         self.coord = KizilelmaCoordinator()
         self.last_steps = []
         self.summary_var = tk.StringVar(value="HAZIR")
+        self.detail_var = tk.StringVar(value="PRI=0 FOVER=0")
+        self.seal_var = tk.StringVar(value="SEAL=00000000 CHAIN=NONE")
         ttk.Label(self, text="KIZILELMA-01 / ANKA-3-02 Kol Yonetimi").pack(anchor="w")
         ttk.Button(self, text="Seri Kosusu", command=self.run_series).pack(anchor="w")
+        ttk.Button(
+            self,
+            text="JSON Rapor Kaydet",
+            command=lambda: self.export_json("series_39_report.json"),
+        ).pack(anchor="w")
+        ttk.Button(
+            self,
+            text="JSONL Gunluk Kaydet",
+            command=lambda: self.export_jsonl_log("sortie_39.jsonl"),
+        ).pack(anchor="w")
         ttk.Label(self, textvariable=self.summary_var).pack(anchor="w")
+        ttk.Label(self, textvariable=self.detail_var).pack(anchor="w")
+        ttk.Label(self, textvariable=self.seal_var).pack(anchor="w")
 
     def run_series(self, series_path: str | Path | None = None) -> dict:
         self.coord.reset()
@@ -78,10 +92,9 @@ class KizilelmaWingmanTab(ttk.Frame):
             "final_seal": final_seal,
             "chain_valid": chain_valid,
         }
-        self.summary_var.set(
-            f"OK={approved} RED={rejected} PRI={primary} "
-            f"FOVER={failover} SEQ={last_seq} SEAL={final_seal}"
-        )
+        self.summary_var.set(f"OK={approved} RED={rejected} SEQ={last_seq}")
+        self.detail_var.set(f"PRI={primary} FOVER={failover}")
+        self.seal_var.set(f"SEAL={final_seal} CHAIN={chain_valid}")
         return report
 
     def export_json(self, out_path: str | Path, series_path: str | Path | None = None) -> Path:

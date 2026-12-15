@@ -7,7 +7,7 @@ from kaan_kizilelma_wingman import KizilelmaCoordinator, verify_jsonl
 import kaan_suite_launcher as launcher
 from kaan_swarm_failover_bridge import SwarmNodeState
 class TestKizilelmaWingmanTab(unittest.TestCase):
-    def test_tab_attached_and_runtime_series_loader(self):
+    def test_tab_attached_and_live_status_vars(self):
         root = tk.Tk()
         root.withdraw()
         try:
@@ -25,15 +25,13 @@ class TestKizilelmaWingmanTab(unittest.TestCase):
                     bad_f.write_text(bad_txt, encoding="utf-8")
                     with self.assertRaises(ValueError):
                         load_series_file(bad_f)
+            self.assertEqual(tab.summary_var.get(), "OK=37 RED=2 SEQ=39")
+            self.assertEqual(tab.detail_var.get(), "PRI=1 FOVER=38")
+            self.assertIn("CHAIN=True", tab.seal_var.get())
         finally:
             root.destroy()
         self.assertIn("KIZILELMA Kol", loaded)
         self.assertEqual(rep["count"], 39)
-        self.assertEqual(rep["approved"], 37)
-        self.assertEqual(rep["rejected"], 2)
-        self.assertEqual(rep["primary"], 1)
-        self.assertEqual(rep["failover"], 38)
-        self.assertTrue(rep["chain_valid"])
     def test_stress_10k_native_loop(self):
         coord = KizilelmaCoordinator()
         rcs_in = HavsetRcsInput(1200, 1000, 144, 0, 12, 990, 0)
