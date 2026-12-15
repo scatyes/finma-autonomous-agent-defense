@@ -3,7 +3,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 from kaan_havset_bridge import HavsetRcsInput
-from kaan_kizilelma_wingman import KizilelmaCoordinator
+from kaan_kizilelma_wingman import KizilelmaCoordinator, verify_step_chain
 from kaan_swarm_failover_bridge import SwarmNodeState
 
 SERIES_38 = [
@@ -28,12 +28,12 @@ class KizilelmaWingmanTab(ttk.Frame):
         primary = 0
         failover = 0
         anka = SwarmNodeState(2, "ANKA-3-02", 990, 14, 700, 60)
-        last_seq = 0
+        steps = []
         for val in SERIES_38:
             rcs_in = HavsetRcsInput(0, 0, val, 0, 12, 990, 0)
             kizilelma = SwarmNodeState(1, "KIZILELMA-01", 992, 12, val, 55)
             step = self.coord.step(rcs_in, kizilelma, anka)
-            last_seq = step.fdr_seq
+            steps.append(step)
             if step.mission_approved:
                 approved += 1
             if step.dispatch.failover_used:
@@ -41,6 +41,9 @@ class KizilelmaWingmanTab(ttk.Frame):
             elif step.dispatch.approved:
                 primary += 1
         rejected = len(SERIES_38) - approved
+        last_seq = steps[-1].fdr_seq if steps else 0
+        final_seal = steps[-1].seal_hex if steps else "00000000"
+        chain_valid = verify_step_chain(steps)
         report = {
             "count": len(SERIES_38),
             "approved": approved,
@@ -48,10 +51,12 @@ class KizilelmaWingmanTab(ttk.Frame):
             "primary": primary,
             "failover": failover,
             "last_seq": last_seq,
+            "final_seal": final_seal,
+            "chain_valid": chain_valid,
         }
         self.summary_var.set(
-            f"OK={approved} RED={rejected} "
-            f"PRI={primary} FOVER={failover} SEQ={last_seq}"
+            f"OK={approved} RED={rejected} PRI={primary} "
+            f"FOVER={failover} SEQ={last_seq} SEAL={final_seal}"
         )
         return report
 

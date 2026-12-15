@@ -31,6 +31,8 @@ class TestKizilelmaWingmanTab(unittest.TestCase):
         self.assertEqual(rep["rejected"], 1)
         self.assertEqual(rep["primary"], 1)
         self.assertEqual(rep["failover"], 37)
+        self.assertTrue(rep["chain_valid"])
+        self.assertEqual(len(rep["final_seal"]), 8)
 
     def test_stress_10k_native_loop(self):
         coord = KizilelmaCoordinator()
