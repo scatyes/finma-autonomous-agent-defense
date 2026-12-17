@@ -1,1 +1,93 @@
-%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>\nendobj\n3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> >> >>\nendobj\n5 0 obj\n<< /Length 3687 >>\nstream\nBT\n/F1 9.5 Tf\n40 795 Td\n14 TL\n(================================================================================) Tj\nT* (KAAN x FINMA CORE - KONUSMA PENCERESI TAM GECMISI & v12 HANDOFF) Tj\nT* (Tarih: 17 Aralik 2026 | Depo: scatyes/finma-autonomous-agent-defense) Tj\nT* (Kurator: Engin Kalfa | Hibe: SSB, TUSAS, ASELSAN, ROKETSAN, HAVELSAN, TUBITAK BILGEM) Tj\nT* (================================================================================) Tj\nT* () Tj\nT* ([1] BASLANGIC BAGLAMI \\(v11 HANDOFF\\):) Tj\nT* (Kullanici: v11 handoff baglami ile KaanRtosMissionBridge cift veri yolu \\(1553B +) Tj\nT* (ARINC-429\\) + kriptografik FDR kara kutu motorunu kaan_tactical_gui.py /) Tj\nT* (kaan_v5_app.py arayuzune baglama ve KAAN_FINMA_v5 USB paketini yenileme hedefini) Tj\nT* (paylasti. Ardindan kaan_rtos_execute_dual_bus_cycle C kodunu iletti.) Tj\nT* () Tj\nT* ([2] DEPO VE ARAYUZ INCELEMESI:) Tj\nT* (Asistan & Kullanici: kaan_rtos_mission_bridge.py, kaan_tactical_gui.py ve) Tj\nT* (kaan_v5_app.py dosyalari incelendi. kaan_tactical_gui.py icinde RtosMissionFdrTab) Tj\nT* (kancasinin hazir oldugu, KAAN_FINMA_v5 dizininin ise paketleme yapisina sahip) Tj\nT* (oldugu dogrulandi.) Tj\nT* () Tj\nT* ([3] GUI ENTEGRASYONU & TEST DOGRULAMASI \\(COMMIT a60d1f0\\):) Tj\nT* (- kaan_rtos_fdr_tab.py: RtosMissionFdrTab sinifi yazildi. Nominal Dual-Bus) Tj\nT* (  Dongusu \\(ONAY\\), Risk Reddi \\(113 milli\\), Guven Reddi \\(860 milli\\), FDR Kurcalama) Tj\nT* (  Enjekte Et \\(offset=8\\) ve FDR Muhur Dogrula butonlari eklendi.) Tj\nT* (- kaan_v5_app.py: Ust durum cubugu RTOS+FDR=AKTIF gostergesi ile guncellendi.) Tj\nT* (- test_kaan_rtos_fdr_tab.py: Birim testi basariyla calistirildi ve dogrulandi.) Tj\nT* (- KAAN_FINMA_v5: src_rtos_v11 dizini ve KAAN_FINMA_v5_MANIFEST_v11.txt guncellendi.) Tj\nT* (- Git Push: Commit a60d1f0 \\(3 files changed, 147 insertions, 56 deletions\\)) Tj\nT* (  main -> origin/main uzerine gonderildi.) Tj\nT* () Tj\nT* ([4] v12 HANDOFF & PDF KAYDI \\(COMMIT 027f6d6\\):) Tj\nT* (- docs/handoff/konusma_ozeti_v12_handoff.pdf olusturuldu ve origin/main uzerine) Tj\nT* (  027f6d6 commit numarasiyla \\(150. commit\\) islendi.) Tj\nT* (- Yeni sohbet penceresi icin tek parca v12 Handoff baglam metni hazirlandi.) Tj\nT* () Tj\nT* (================================================================================) Tj\nT* (SONRAKI OTURUM ICIN v12 HANDOFF BAGLAM METNI:) Tj\nT* (--------------------------------------------------------------------------------) Tj\nT* (Handoff Baglami \\(17 Aralik 2026 - v12\\): scatyes/finma-autonomous-agent-defense) Tj\nT* (\\(C:\Projects\finma-autonomous-agent-defense ve C:\GitHub_Repos\finma-autonomous-) Tj\nT* (agent-defense, main...origin/main @ 027f6d6 senkronize\\) deposunda deterministik) Tj\nT* (fail-closed karar kapisi \\(T = 0.019 / 19 milli risk, >= 0.985 / 985 milli guven,) Tj\nT* (<= 250 milli RCS butcesi, >= 400 milli EW link sagligi, >= %15 yakit\\) uzerinde) Tj\nT* (calisiyoruz. Mevcut Durum:) Tj\nT* (* Lisans & Hibe Beyani \\(LICENSE @ aa23fab, README.md @ b6062eb\\): Epistemik) Tj\nT* (  Aksiyoloji Kuratoru \\(Engin Kalfa\\) tarafindan tasarlanan projenin Turk Savunma) Tj\nT* (  Sanayii kurumlarina \\(SSB, TUSAS, ASELSAN, ROKETSAN, HAVELSAN, TUBITAK BILGEM\\)) Tj\nT* (  kosulsuz ve karsiliksiz hibe edilecegini belirten TR/EN beyan yayinda.) Tj\nT* (* RTOS C Cekirdek \\(kaan_integration/rtos_core/\\): kaan_rtos_unified \\(6/6 OK\\),) Tj\nT* (  kaan_rtos_mission_loop \\(6/6 OK, 1553B + ARINC-429\\), kaan_rtos_fdr_audit) Tj\nT* (  \\(FDR_SEAL_AUDIT_OK, 64-slot kriptografik kara kutu\\).) Tj\nT* (* GUI & Python Kopru \\(a60d1f0\\): kaan_rtos_fdr_tab.py, kaan_v5_app.py ve) Tj\nET\nendstream\nendobj\n6 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 7 0 R /Resources << /Font << /F1 3 0 R >> >> >>\nendobj\n7 0 obj\n<< /Length 616 >>\nstream\nBT\n/F1 9.5 Tf\n40 795 Td\n14 TL\n(  test_kaan_rtos_fdr_tab.py dogrulandi ve origin/main ile esitlendi.) Tj\nT* (* Tasinabilir USB Paketi \\(KAAN_FINMA_v5\\): src_rtos_v11, MANIFEST_v11 ve) Tj\nT* (  konusma_ozeti_v12_handoff.pdf guncellendi \\(KAAN_FINMA_v5.exe derleme bekliyor\\).) Tj\nT* (* Sonraki Hedef: build_portable_windows.ps1 / PyInstaller ile KAAN_FINMA_v5.exe) Tj\nT* (  ikili dosyasini yeni RTOS Bus & FDR sekmesiyle yeniden derlemek, SHA-256) Tj\nT* (  ozetini guncellemek ve USB + README icine islemek.) Tj\nT* (================================================================================) Tj\nET\nendstream\nendobj\nxref\n0 8\n0000000000 65535 f \n0000000010 00000 n \n0000000062 00000 n \n0000000128 00000 n \n0000000199 00000 n \n0000000328 00000 n \n0000004073 00000 n \n0000004202 00000 n \ntrailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n4875\n%%EOF\n
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Courier /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author (anonymous) /CreationDate (D:20261217230618+03'00') /Creator (anonymous) /Keywords () /ModDate (D:20261217230618+03'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (untitled) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 2 /Kids [ 4 0 R 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2667
+>>
+stream
+Gau`T>ArLl)L\5bEF-(B]"+55+PImE!@L/>&7K3P^#KkXm"0V%]8Wc4R3n@E5:T$PdhC3*h9g*]:nXh9r*@YEb!Hb9=SZTk!(.9V9++c.hATFmhLTkYa87=c]nJbcRkIm_L&G]nSL2Ve]m@FXkeg%iq=loKS\b11n,43(rH>mQN-]!g1OR+%A2^hMRP,Z1E&4-B]2KYmc>;Pm*-VJ1T&Rm19df?3n*k"uE,Eq@o?5<tOP\o/R`?[:>eiCU/QkaZ>0U(Y^LPKsklk&%oT#ulRRG#-/CURhP;H2q[c'R)6GDSKnT(FCY@(*PR82iI*3gZ<)]#UpI`F=Jp]XoH=G:tfg27Y6leK)FXGY!p`prX"Y3fR+^NoRkM.b^R34Z_CVWGmif)HtBXhfq/Df;kka4L1<qLYF.hV,<:aTt92lIMP%i)^sOlT'_!fgRo'ZW2*b*&Bk]?,.G0?m8:rCTQ/8AdO#tNZ6!V6DnQj8l7'mP/7Yu5\l?L/d]-HcJVd*DRVdILJlc2^OJ)V?;+t+>,O7IcgUstUodBNP-$1Mj`l?48VSYB)3Rss1(tNL`l(c]5Z>JXjX-c!G)&OIg3NF+A:F6W]4BZu3Q38uAP\`P#;[5=3D@gOo9*6?G&cs\Z"4O!,R?Ia.-:iV!tY3r"I5bUXJ:bZ[YpR%</3%m&g7p8,G\)bP(2LXVYN!k=M.mMC)QAiQt(dt%?7n4F02EJNn!<ccBqqM;ok?W(Q=os3IYsU0C7$Zs2JS-Ec.GIj%d`QV:W#5::(`bbllmsO>BCZP'qL)=*],A\%Cq[+aYcDqHidkpr_L5/54TS`Cpn8"?bfjV#&gG'T`S\$5n1.8rp)H@Cq.e0i^WW'F>Cs?r&&1`aQ<tWo)o.85Eh.$'=0D9Z])$a0qd70IZW[gN(Aao4[A0!F`R%=j2h5jl^sQVk`,9[L5rNJ&0\6"O>54XqnJCGs8j\4*ZeO@6D;.gu$gagGPO31nRMj*a#T`>3k=Mk0`QQO3Xa?ikGub;R9AO]=[jEmpS>i-LB@u`?oW31a0\EN&)7$L7'O3CDH%I(oLi,.FW1s1]+M.<lKYiKEVlR1-N]n,G@(DZZ;<oEq-Hbmkp/!VT7J&117!UbH\/NW</+Tas50iB_[j7]iJBfm/(FmH'mbhZ\M4`]T47;L@Xn_jj?7r949l6!j*MKqNCUi\5sSW-F3h@[PE]FnE0.obOOSeIH+$SYt:5CEl6GA>Al8q+$YAD(\kBBc';VL*QfNs9(EFE'iRfS/nPAk9M1L*_)1lcQ/(bs(RVW(\t1OIA?Z:t/@;U`5BZ)Le=KAe*S3*:lM@"LMoKq$jBAPAMDX`Vol,IZRO"]$ZQ=RlNA\[[+a@C(_o!t*c8eED/iBIl<RL1Wj>"uqq.JfFSH<!t#pY#TcU]@!82Tn@fb9\t3&[`AH1&]d#.0GErUpGr5cqeE^(f*;hVi@"M&Z?`\5;G7f(llnp.eV6VcdES)T"=-NIs?,7&e7,_NsF"f<fq4>0FfUI2f>O`gP8Cbi1<40mpn*;UG-15bN@N9a(>aM(E(uWB:?Di+U[P/,gDWr?)R'k=<OneF8k6Jk@+c>[trG^h$h<!=<E\@EW2sp3qB8M3)[.B[7,P8GIAsaM;_4kSECTJ#5*Xm/kJBo@_!pR:,I=0CGa*N$bl4ag2eMQoa*jKMH3i$4L,8S,^W.XTF>C7qm2ZY(#KEaeWP8o$@=$dA/WZ;K0UYN%TMX:8VBDTU"u<I\nOuZi>pTFgbI+pbmQd9K@405jkhI>g7Uh]j<ACg8C;.;-ZLE(%fHC1P>rj'-T`a24"UUe&nG+eFNb%Y8P<e+ANX^F-/'ejba:l`PY2&lV2/F#->Y4CEZ8<<W$Z6#5p.m0VA6=NM5NM3Gc/ir;Z\N<qjDe=H$KPY5q^h5J#<k??,suQp_(r2DK(BX8fE8fWcjn&c:u0Sd953_"]q3d4U^;;]Sg9(h=Op6cA)?ctX;or&nph0qn(hT2dW,4!ooaDC6ZAjuW8?``hae>?.qIm.&T)-QtZ^eSFk^Ht@?KfojcG3>ER8^uU"dR5^/TYCsgGCp[)KE;%VNR2NC&GsiT@O-sAW>Ecupd!D+=i3LBsS<-4BAqA/,QO1)F6=ek]<0&^BqELLp:CsSW02OY?V(.C'p1+L\@T$&sOeO3c(jGS5@NP#u;%bB#PLNjQ>;Vif<[JI3Z(:DOGltP$$T.iHf3K5%`$:EgO5TJ>'G?jQ,Vtm^OXleAQ+UP"G>qP0;855H?g0FoR,@[Ojb[pK$KF/'R'>R,h7c"NMSn5/_FT(l]jAVsb<jY=J=V:<!;t"$Gd2?2qfZ]2O!if4JFkl['rUp$V#E-Gqe%:HfIk7$p\?rB%X1#5O:'d=gH7]]F2saP`PJ))0R.&]Zs'X97&dID8Cm5eMG_c+OoBp'YaP_YnK+9i)VL!WP54L]?%.,#^[b"6joeYF\lBG%m4#pW\X5AF]qkX6JSfXnONKF_Y.Y1"pj;?gs2GXkR1H;J*lY"cSI/XeQR<$ZpMa%S=[]bX[icJhAJBpCD(7DI`I.J#M(nm&e[N[f"*_A6:n#?XQhrk?mpG.o`Q]np.AE4'e%_:oo=LB<,n;`[=j?$(Ga*0B$@0?*Eq*sX</#[9f37"eM1N*C,`jN[@G#;_a+Qr05>4I0*4g5E&pZ)h'-7nELS+PGS@L]g~>endstream
+endobj
+10 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 115
+>>
+stream
+GapQh0MjH"0EdT]\I&[=+U\'`L'iZ)$6a*jL*h3n$6_S?Xs%%XE?bW[4]AS<+gM5=\"SD1JV(G/R@]+dV1h6,Y(DB[Q%>f!8<uSu(<BM[/c\@p-u8~>endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000314 00000 n 
+0000000517 00000 n 
+0000000721 00000 n 
+0000000789 00000 n 
+0000001050 00000 n 
+0000001115 00000 n 
+0000003873 00000 n 
+trailer
+<<
+/ID 
+[<37b4ec563093979c520bdaec6c894a5b><37b4ec563093979c520bdaec6c894a5b>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 11
+>>
+startxref
+4079
+%%EOF
