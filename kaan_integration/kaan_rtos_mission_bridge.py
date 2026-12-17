@@ -1,4 +1,4 @@
-import ctypes, os, subprocess, tempfile
+import ctypes, os, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
