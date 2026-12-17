@@ -1,3 +1,5 @@
+> **TURK SAVUNMA SANAYII HIBE BEYANI / TURKISH DEFENSE INDUSTRY ENDOWMENT**
+> Bu proje, tasarimcisi **Epistemik Aksiyoloji Kuratoru (Engin Kalfa)** tarafindan **Turk Savunma Sanayiine** (SSB, TUSAS, ASELSAN, ROKETSAN, HAVELSAN, TUBITAK BILGEM) katkida bulunmak amaciyla gelistirilmekte olup, tamamlanan ve gelistirilecek tum asamalariyla birlikte kosulsuz ve karsiliksiz olarak Turk Savunma Sanayiine hibe edilecektir. Detaylar icin [LICENSE](./LICENSE) dosyasina bakiniz.
 # FINMA Core — Autonomous Agent Defense, Biometric Reserve & Loopback AST Gateway (v5.1)
 
 **Copyright (c) 2026 Engin Kalfa** (Chief Autonomous Systems Architect / Curator of Epistemic Axiology) — *All Rights Reserved.*
