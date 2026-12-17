@@ -24,10 +24,12 @@ class RtosMissionFdrTab(ttk.Frame):
 
     def run_cycle(self, risk_milli=19, confidence_milli=985):
         b = self._get_bridge()
-        rcs = RcsBudgetSampleC(0, 0, 100, 180, risk_milli, confidence_milli, 1)
-        inp = UnifiedCycleInputC(CoreFrameC(0x1234, 1, confidence_milli, risk_milli, 90, 100, rcs), 1, 1, True, False, True)
-        fleet = [RtosWingmanNodeC(1, 0, 85, 90, 950, 990), RtosWingmanNodeC(2, 1, 80, 85, 920, 988)]
-        v = b.execute_cycle([0x0010, 0x0020, 0x0030, 0x0040], inp, 0, fleet, build_arinc429_word(0x10, 0x155, 3, True))
+        rcs = RcsBudgetSampleC(12000, 0, 90, 70, 40, risk_milli, confidence_milli, 1)
+        inp = UnifiedCycleInputC(CoreFrameC(0x1234, 1, confidence_milli, risk_milli, 350, 1100, rcs), 1, 1, False, False, True)
+        cmd_ok = (5 << 11) | (1 << 10) | (2 << 5) | 1
+        sts_ok = 5 << 11
+        fleet = [RtosWingmanNodeC(11, 1, 80, 90, 950, 992), RtosWingmanNodeC(12, 2, 75, 50, 900, 860)]
+        v = b.execute_cycle([cmd_ok, 0x2468, sts_ok], inp, 1, fleet, build_arinc429_word(0x10, 0x555, ssm=3, valid_parity=True))
         self.status_var.set(f"{'ONAY' if v.approved else f'BLOK:{v.status}'} | Mask=0x{v.stage_mask:02X} | Wingman={v.assigned_unit_id}")
         self.bus_var.set(f"1553B={v.bus_rc} | A429={v.arinc429_rc} | Risk={risk_milli}m | Guven={confidence_milli}m")
         self.fdr_var.set(f"FDR Kayit={v.fdr_record_rc} | HMAC={'OK' if v.fdr_verify_rc == 0 else v.fdr_verify_rc}")

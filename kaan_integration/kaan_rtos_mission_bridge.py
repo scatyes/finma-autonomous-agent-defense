@@ -16,7 +16,7 @@ def build_arinc429_word(label: int, data: int, ssm: int = 3, valid_parity: bool 
     return word | (parity << 31)
 
 class RcsBudgetSampleC(ctypes.Structure):
-    _fields_ = [("band", ctypes.c_int), ("aspect_mdeg", ctypes.c_int32), ("bay_door_ms", ctypes.c_uint16), ("emitter_leak_milli", ctypes.c_uint16), ("risk_milli", ctypes.c_uint16), ("confidence_milli", ctypes.c_uint16), ("emcon_active", ctypes.c_uint8)]
+    _fields_ = [("aspect_mdeg", ctypes.c_int32), ("band", ctypes.c_int), ("base_rcs_milli", ctypes.c_uint16), ("bay_delta_milli", ctypes.c_uint16), ("emitter_leak_milli", ctypes.c_uint16), ("risk_milli", ctypes.c_uint16), ("confidence_milli", ctypes.c_uint16), ("emcon_active", ctypes.c_uint8)]
 
 class CoreFrameC(ctypes.Structure):
     _fields_ = [("raw_bus_word", ctypes.c_uint16), ("parity_ok", ctypes.c_uint8), ("confidence_milli", ctypes.c_uint16), ("risk_milli", ctypes.c_uint16), ("sensor_div_mdeg", ctypes.c_uint16), ("door_ms", ctypes.c_uint16), ("rcs", RcsBudgetSampleC)]
