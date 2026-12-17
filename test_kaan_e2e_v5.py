@@ -15,7 +15,7 @@ class TestKaanE2EV5(unittest.TestCase):
             titles = [nb.tab(t, "text") for t in nb.tabs()]
             self.assertEqual(
                 titles,
-                ["Sensor Fuzyon", "IWB Kapisi", "TULGAR HMD", "HAVSET/FRESEC RCS"],
+                ["Sensor Fuzyon", "IWB Kapisi", "TULGAR HMD", "HAVSET/FRESEC RCS", "RTOS Bus & FDR"],
             )
         finally:
             root.destroy()

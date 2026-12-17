@@ -59,6 +59,7 @@ class KaanRtosMissionBridge:
         cmd.extend([f"-I{ROOT_DIR}", f"-I{RTOS_DIR}", *sources, "-o", str(out_lib)])
         subprocess.run(cmd, check=True)
         _LIB_CACHE = out_lib
+        _LIB_CACHE = out_lib
         return out_lib
 
     def execute_cycle(self, bus_words: Sequence[int], core_input: UnifiedCycleInputC, required_role: int, fleet: Sequence[RtosWingmanNodeC], arinc429_word: Optional[int] = None) -> MissionCycleVerdict:
