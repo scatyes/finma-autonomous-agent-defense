@@ -27,5 +27,8 @@ jobs:
       - name: Compile and run FDR Cryptographic Blackbox Audit Tests (-Wall -Wextra -Werror)
         run: gcc -std=c11 -Wall -Wextra -Werror -I. -Ikaan_integration/rtos_core kaan_core_skeleton.c kaan_rcs_budget.c kaan_fdr_ring.c kaan_hmac_seal.c kaan_integration/rtos_core/avionics_bus_decoder.c kaan_integration/rtos_core/kaan_rtos_unified.c kaan_integration/rtos_core/wingman_swarm_rtos.c kaan_integration/rtos_core/kaan_rtos_mission_loop.c kaan_integration/rtos_core/kaan_rtos_fdr_audit.c kaan_integration/rtos_core/test_kaan_rtos_fdr_audit.c -o /tmp/test_kaan_rtos_fdr_audit && /tmp/test_kaan_rtos_fdr_audit
 
+      - name: Install Xvfb for headless Tkinter tests
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
       - name: Run Full Python Unit Test Suite
         run: xvfb-run -a python -m unittest discover -v
