@@ -39,5 +39,11 @@ class TestKaanCoreSkeleton(unittest.TestCase):
         self.assertEqual(kaan_core_step(_nominal_frame(sensor_div_mdeg=1501)).status, "CORE_REJECT_SPOOF")
         self.assertEqual(kaan_core_step(_nominal_frame(door_ms=1801)).status, "CORE_REJECT_IWB_DOOR")
 
+    def test_confidence_860_milli_stops_at_finma_gate(self):
+        d = kaan_core_step(_nominal_frame(confidence_milli=860))
+        self.assertFalse(d.approved)
+        self.assertEqual(d.status, "CORE_REJECT_CONFIDENCE")
+        self.assertEqual(d.stage_mask, 0x01)
+
 if __name__ == "__main__":
     unittest.main()
