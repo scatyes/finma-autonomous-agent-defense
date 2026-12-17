@@ -16,7 +16,7 @@ static unified_cycle_input_t mk_core(void) {
 int main(void) {
     unified_cycle_input_t ci = mk_core();
     unified_cycle_input_t lc = mk_core();
-    rtos_wingman_node_t fl[2] = { { 11U, ROLE_SEAD_SUPPRESSION, 80U, 90U, 950U, 992U }, { 12U, ROLE_ISR_RECON, 75U, 50U, 900U, 860U } };
+    rtos_wingman_node_t fl[2] = { { 11U, ROLE_SEAD_SUPPRESSION, 80U, 90U, 950U, 992U }, { 12U, ROLE_SEAD_SUPPRESSION, 75U, 50U, 900U, 990U } };
     uint16_t cmd = (uint16_t)((5U << 11) | (1U << 10) | (2U << 5) | 1U);
     uint16_t sts = (uint16_t)(5U << 11);
     uint16_t ok_b[3] = { cmd, 0x2468U, sts };
