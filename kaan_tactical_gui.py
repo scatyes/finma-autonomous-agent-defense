@@ -33,6 +33,7 @@ def attach_kaan_tabs(notebook):
         ('kaan_iwb_tab', 'IwbGateTab', 'IWB Kapisi'),
         ('kaan_tulgar_tab', 'TulgarHmdTab', 'TULGAR HMD'),
         ('kaan_rcs_budget_tab', 'RcsBudgetTab', 'HAVSET/FRESEC RCS'),
+        ('kaan_rtos_fdr_tab', 'RtosMissionFdrTab', 'RTOS Bus & FDR'),
     ]
     existing = {notebook.tab(t, 'text') for t in notebook.tabs()}
     for mod_name, cls_name, title in specs:
@@ -48,7 +49,10 @@ def apply_v5_demo(notebook):
     for tab_id in notebook.tabs():
         title = notebook.tab(tab_id, 'text')
         widget = notebook.nametowidget(tab_id)
-        if title == 'HAVSET/FRESEC RCS' and hasattr(widget, 'apply_sample'):
+        if title == 'RTOS Bus & FDR' and hasattr(widget, 'run_nominal_cycle'):
+            v = widget.run_nominal_cycle()
+            results[title] = 'ONAY' if v.approved and v.fdr_verify_rc == 0 else f'BLOK:{v.status}'
+        elif title == 'HAVSET/FRESEC RCS' and hasattr(widget, 'apply_sample'):
             sample = RcsBudgetSample(12000, 0, 100, 180, 90, 19, 985, emcon_active=True)
             verdict = widget.apply_sample(sample)
             results[title] = 'ONAY' if verdict.approved else verdict.reason
