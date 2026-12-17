@@ -1,16 +1,69 @@
-PROPRIETARY AND CONFIDENTIAL SOFTWARE LICENSE
+================================================================================
+TURK SAVUNMA SANAYII HIBE VE OZEL MULKIYET LISANSI (TR / EN)
+TURKISH DEFENSE INDUSTRY ENDOWMENT & PROPRIETARY LICENSE
+================================================================================
+Copyright (c) 2026 Engin Kalfa — Epistemik Aksiyoloji Kuratoru
+(Curator of Epistemic Axiology). Tum Haklari Saklidir / All Rights Reserved.
 
-Copyright (c) 2026 Engin Kalfa (Chief Autonomous Systems Architect / Curator of Epistemic Axiology).
-All Rights Reserved.
+[TURKCE BEYAN VE LISANS HUKUMLERI]
 
-NOTICE: All source code, biometric reserve vaults, HMAC-SHA256 anti-replay mechanisms, rate-limiting
-shields, and autonomous agent defense engines contained in this repository are the exclusive
-intellectual property of Engin Kalfa.
+1. AMAC VE HIBE IRADESI
+Bu yazilim, mimari tasarim, algoritmik model ve dokumantasyon butunu
+(KAAN x FINMA Autonomous Agent Defense Core), tasarimcisi Epistemik Aksiyoloji
+Kuratoru (Engin Kalfa) tarafindan Turk Savunma Sanayiine katkida bulunmak
+amaciyla gelistirilmektedir. Proje aktif ilerleme asamasinda olup, tamamlanan
+ve gelistirilecek tum asamalariyla birlikte Turkiye Cumhuriyeti Devleti'nin
+yetkili savunma sanayii kurum ve kuruluslarina (T.C. Cumhurbaskanligi Savunma
+Sanayii Baskanligi - SSB, TUSAS, ASELSAN, ROKETSAN, HAVELSAN, TUBITAK BILGEM
+ve ilgili milli savunma istirakleri) kosulsuz ve karsiliksiz olarak hibe
+edilecektir.
 
-1. STRICT PROHIBITION: Unauthorized copying, reproduction, modification, reverse engineering,
-   decompilation, redistribution, or commercial/non-commercial use without prior written consent
-   from Engin Kalfa is strictly prohibited.
-2. ISOLATION INTEGRITY: This repository is maintained as an independent, read-only cryptographic
-   authority for downstream mission-critical systems.
-3. NO WARRANTY: THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED.
+2. YETKILI MILLI KURUMLARA TANINAN HAKLAR
+Yukarida belirtilen Turk Savunma Sanayii kurum ve kuruluslari; bu yazilimi
+ve bagli tum kaynak kodlarini milli savunma, havacilik, otonom sistemler ve
+Ar-Ge/SIL/HIL dogrulama faaliyetleri kapsaminda sinirsiz olarak inceleme,
+derleme, entegre etme, test etme ve gelistirme hakkina sahiptir.
+
+3. UCUNCU TARAFLAR ICIN KISITLAMALAR
+Turk Savunma Sanayii yetkili kurumlari disindaki hicbir yerli veya yabanci
+gercek/tuzel kisi, kurum veya devlet; tasarimcinin yazili izni olmaksizin bu
+yazilimi kopyalayamaz, dagitamaz, ticari amacla kullanamaz, alt lisanslayamaz
+veya tersine muhendislik islemine tabi tutamaz.
+
+4. MANEVI HAKLAR VE SORUMLULUK REDDI
+5846 sayili Fikir ve Sanat Eserleri Kanunu uyarinca eser sahibinin manevi
+haklari saklidir. Yazilim mevcut haliyle ("AS-IS") sunulmaktadir; ucus
+emniyeti kritik ortamlarda (DO-178C / DO-254) kullanilmadan once ilgili milli
+otoritelerce resmi sertifikasyon ve dogrulama testlerinden gecirilmesi esastir.
+
+--------------------------------------------------------------------------------
+[ENGLISH DECLARATION & LICENSE TERMS]
+
+1. PURPOSE AND ENDOWMENT DECLARATION
+This software, architectural design, algorithmic model, and documentation suite
+(KAAN x FINMA Autonomous Agent Defense Core) is designed and developed by the
+Curator of Epistemic Axiology (Engin Kalfa) with the sole purpose of
+contributing to the Turkish Defense Industry. The project is currently in active
+development and, across all current and future stages, is dedicated to be
+donated/endowed free of charge to authorized institutions of the Turkish
+Defense Industry (Presidency of Defense Industries - SSB, TUSAS, ASELSAN,
+ROKETSAN, HAVELSAN, TUBITAK BILGEM, and affiliated national defense entities).
+
+2. GRANT OF RIGHTS TO AUTHORIZED NATIONAL DEFENSE ENTITIES
+The aforementioned Turkish Defense Industry institutions are granted full rights
+to inspect, compile, integrate, test, and further develop this software and its
+source code for national defense, aerospace, autonomous systems, and R&D /
+SIL / HIL verification purposes.
+
+3. RESTRICTIONS ON UNAUTHORIZED THIRD PARTIES
+Except for authorized Turkish Defense Industry entities, no domestic or
+foreign individual, organization, or state may copy, distribute, commercially
+exploit, sublicense, or reverse-engineer this software without prior written
+authorization from the author.
+
+4. MORAL RIGHTS AND DISCLAIMER
+Moral rights of the author remain protected. This software is provided "AS-IS"
+and must undergo formal certification and verification (such as DO-178C /
+DO-254) by authorized national aerospace authorities prior to operational
+safety-critical deployment.
+================================================================================
