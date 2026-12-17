@@ -24,19 +24,22 @@ def build_header_status():
     stages = " -> ".join(trace.passed_stages)
     return (
         f"{trace.decision.status} | mask=0x{trace.decision.stage_mask:02X} | "
-        f"{stages} | hmac={trace.hmac_sha256[:12]}"
+        f"{stages} | hmac={trace.hmac_sha256[:12]} | RTOS+FDR=AKTIF"
     )
 
 def main():
     root = tk.Tk()
-    root.title("KAAN x FINMA Core v5.3")
-    root.geometry("920x590")
+    root.title("KAAN x FINMA Core v5.3 - RTOS Dual-Bus & FDR")
+    root.geometry("980x640")
     bar = ttk.Label(root, text=build_header_status(), padding=(8, 6))
     bar.pack(fill="x")
     nb = ttk.Notebook(root)
     nb.pack(fill="both", expand=True, padx=8, pady=8)
-    gui.apply_v5_demo(nb)
+    results = gui.apply_v5_demo(nb)
+    rtos_stat = results.get("RTOS Bus & FDR", "HAZIR")
+    bar.config(text=f"{build_header_status()} | {rtos_stat}")
     root.mainloop()
 
 if __name__ == "__main__":
     main()
+
