@@ -47,19 +47,22 @@ int rtos_assign_swarm_task(
     limit = (fleet_count > SWARM_MAX_UNITS) ? SWARM_MAX_UNITS : fleet_count;
 
     for (i = 0U; i < limit; i++) {
-        uint16_t risk = evaluate_wingman_risk_milli(&fleet[i]);
-        uint32_t role_bonus;
+        uint16_t risk;
         uint32_t utility;
 
+        if (fleet[i].role != required_role) {
+            continue;
+        }
+
+        risk = evaluate_wingman_risk_milli(&fleet[i]);
         if (risk > SWARM_TAU_RISK_MILLI) {
             continue;
         }
 
-        role_bonus = (fleet[i].role == required_role) ? 250U : 0U;
         utility = ((uint32_t)fleet[i].fuel_pct * 4U) +
                   ((uint32_t)fleet[i].ammo_pct * 4U) +
                   (((uint32_t)fleet[i].link_milli * 200U) / 1000U) +
-                  role_bonus;
+                  250U;
 
         if (!found || utility > best_utility) {
             found = true;
