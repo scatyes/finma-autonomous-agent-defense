@@ -1,0 +1,22 @@
+========================================================================
+KAAN x FINMA CORE - KONUSMA PENCERESI TAM GECMISI & v13 HANDOFF
+Tarih: 19 Aralik 2026 | Depo: scatyes/finma-autonomous-agent-defense
+Kurator: Engin Kalfa | Hibe: SSB, TUSAS, ASELSAN, ROKETSAN, HAVELSAN, TUBITAK BILGEM
+========================================================================
+
+[1] RTOS SWARM ROL IZOLASYONU & CI DUZELTMESI (COMMIT 286e5b6):
+- wingman_swarm_rtos.c: Siki fail-closed rol eslesmesi (fleet[i].role != required_role) uygulandi.
+- gcc -std=c11 -Wall -Wextra -Werror ile test_kaan_rtos_mission_loop 6/6 sifir uyariyla dogrulandi.
+
+[2] KAAN_FINMA_v5.exe YENIDEN DERLEME & SHA-256 GUNCELLEMESI (COMMIT 5b80a71):
+- build_portable_windows.ps1 ile 5 sekmeli (RTOS Bus & FDR dahil) KAAN_FINMA_v5.exe derlendi ve --audit gecti.
+- Yeni SHA-256 oneki: 1BF95E054F95 (README.md, KAAN_FINMA_v5.exe.sha256 ve MANIFEST_v11.txt islendi).
+
+[3] RASPBERRY PI PICO BARE-METAL HIL PAKETI (COMMIT 0878bab):
+- kaan_integration/pico_hil/ altinda CMakeLists.txt, pico_hil_main.c (GP25 kilit + WCET + FDR), pico_hil_bridge.py ve README_PICO_HIL.md olusturuldu.
+
+[4] LINUX & MACOS TASINABILIR DERLEME UYUMU (COMMIT 18418f8):
+- build_portable_linux.sh ve build_portable_macos.sh betikleri libkaan_rtos_mission_fdr ve RTOS+FDR sekmesiyle esitlendi.
+
+[5] SONRAKI HEDEF:
+- Ana projede kaan_rtos_fdr_tab.py icine Ucus Sonrasi FDR Adli Rapor Disa Aktarimi (JSON + SHA-256) eklemek ve CI kapsamiyla dogrulamak.
