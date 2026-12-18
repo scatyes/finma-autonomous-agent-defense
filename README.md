@@ -23,3 +23,4 @@ Proprietary & Confidential. See [`LICENSE`](LICENSE) for full legal terms.
 * **HAVSET/FRESEC RCS budget (`kaan_rcs_budget.h/.c`, `kaan_rcs_budget_bridge.py`, `kaan_rcs_budget_tab.py`):** X/Ku frontal `200`, S frontal `220`, other `250 milli`.
 * **Synthetic thresholds:** Risk `<= 0.019` (`19 milli`), confidence `>= 0.985` (`985 milli`); `0.113` (`113 milli`) is rejected (`+94 milli`).
 * **Portable demo (`kaan_v5_app.py` / `KAAN_FINMA_v5.exe`):** 4 tabs (`Sensor Fuzyon`, `IWB Kapisi`, `TULGAR HMD`, `HAVSET/FRESEC RCS`), SHA-256 prefix `614DD7DF992A`.
+
