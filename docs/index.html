@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FINMA Core &amp; KAAN SIL/HIL — Deterministik Fail-Closed Savunma Mimarisi</title>
+  <style>
+    :root { --bg:#0b111a; --card:#131c2b; --border:#23324a; --text:#e6edf7; --muted:#9fb0c7; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width:1040px; margin:0 auto; padding:32px 20px 64px; }
+    .banner { background:linear-gradient(135deg,#12243b,#182a44); border:1px solid #2b4c77; border-left:4px solid var(--ok); border-radius:10px; padding:18px 22px; margin-bottom:28px; }
+    .banner strong { color:#86efac; }
+    header { border-bottom:1px solid var(--border); padding-bottom:24px; margin-bottom:28px; }
+    h1 { margin:0 0 8px; font-size:1.95rem; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); margin:0 0 16px; font-size:1.05rem; }
+    .badges { display:flex; flex-wrap:wrap; gap:8px; }
+    .badge { background:#182438; border:1px solid var(--border); color:var(--accent); padding:4px 10px; border-radius:999px; font-size:0.82rem; font-family:ui-monospace,Consolas,monospace; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:28px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+    .card h2 { margin:0 0 10px; font-size:1.1rem; color:var(--accent); }
+    ul { margin:0; padding-left:18px; color:var(--muted); }
+    li { margin-bottom:6px; }
+    li strong { color:var(--text); }
+    code { background:#0d1522; border:1px solid #1f2d42; padding:2px 6px; border-radius:4px; color:#7dd3fc; font-size:0.88em; }
+    .cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+    .btn { display:inline-block; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:600; font-size:0.92rem; }
+    .btn-primary { background:var(--accent); color:#06101d; }
+    .btn-sec { background:#182438; color:var(--text); border:1px solid var(--border); }
+    footer { border-top:1px solid var(--border); padding-top:20px; color:var(--muted); font-size:0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <strong>TURK SAVUNMA SANAYII HIBE BEYANI:</strong> Bu proje, tasarimcisi <strong>Epistemik Aksiyoloji Kuratoru (Engin Kalfa)</strong> tarafindan <strong>SSB, TUSAS, ASELSAN, ROKETSAN, HAVELSAN ve TUBITAK BILGEM</strong> kurumlarina tum mevcut ve gelecek asamalariyla birlikte kosulsuz ve karsiliksiz hibe edilmek uzere gelistirilmektedir. Ucuncu taraflara kapalidir.
+    </div>
+    <header>
+      <h1>FINMA Core &amp; KAAN SIL/HIL Otonom Karar Kapisi</h1>
+      <p class="sub">Sifir bagimlilikli, kriptografik kara kutulu ve deterministik fail-closed (hata durumunda kapali) aviyonik ve otonom ajan guvenlik mimarisi.</p>
+      <div class="badges">
+        <span class="badge">Risk &lt;= 19 milli (0.019)</span>
+        <span class="badge">Guven &gt;= 985 milli (0.985)</span>
+        <span class="badge">RCS &lt;= 250 milli</span>
+        <span class="badge">EW Link &gt;= 400 milli</span>
+        <span class="badge">Yakit &gt;= %15</span>
+        <span class="badge">SHA-256: 1BF95E054F95</span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com">GitHub Deposunu Incele</a>
+        <a class="btn btn-sec" href="https://github.com">Hibe Lisans Metni (TR/EN)</a>
+        <a class="btn btn-sec" href="https://github.com">KAAN-FINMA ICD v1.0</a>
+      </div>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <h2>5-Asamali Fail-Closed Kapisi</h2>
+        <ul>
+          <li><strong>Zincir:</strong> <code>BUS -&gt; FINMA -&gt; SENSOR_HMD -&gt; IWB -&gt; RCS</code> (<code>stage_mask = 0x1F</code>)</li>
+          <li><strong>Cift Veri Yolu:</strong> MIL-STD-1553B ve ARINC 429 deterministik cozumleyici</li>
+          <li><strong>Suru Rol Izolasyonu:</strong> <code>wingman_swarm_rtos.c</code> siki rol ve yetki kilidi</li>
+          <li><strong>Sifir Uyari C11:</strong> <code>-Wall -Wextra -Werror</code> ile dogrulanmis cekirdek</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>64-Slot Kriptografik FDR</h2>
+        <ul>
+          <li><strong>Kara Kutu:</strong> 64 slotlu dairesel ucus veri kaydedici (<code>kaan_fdr_ring.c</code>)</li>
+          <li><strong>HMAC Muhur:</strong> Her dongude zincirleme kriptografik butunluk (<code>kaan_hmac_seal.c</code>)</li>
+          <li><strong>Kurcalama Tespiti:</strong> Tek baytlik degisiklikte aninda <code>FDR_SEAL_AUDIT</code> alarmi</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Tasinabilir Suite &amp; Pico HIL</h2>
+        <ul>
+          <li><strong>KAAN_FINMA_v5.exe:</strong> 5 sekme (Sensor Fuzyon, IWB, TULGAR HMD, RCS, RTOS+FDR)</li>
+          <li><strong>Capraz Platform:</strong> Windows, Linux ve macOS icin tek dosya derleme betikleri</li>
+          <li><strong>Raspberry Pi Pico HIL:</strong> <code>GP25</code> donanim kilidi ve mikrosaniye WCET olcumu</li>
+        </ul>
+      </div>
+    </div>
+    <footer>
+      Copyright (c) 2026 Engin Kalfa — Epistemik Aksiyoloji Kuratoru. Tum Haklari Saklidir; Turk Savunma Sanayiine Kosulsuz Hibe Kapsamindadir.
+    </footer>
+  </div>
+</body>
+</html>

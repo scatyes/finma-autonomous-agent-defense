@@ -22,5 +22,5 @@ Proprietary & Confidential. See [`LICENSE`](LICENSE) for full legal terms.
 * **HMAC trace adapter (`kaan_core_adapter.py`):** Deterministic `evaluate_and_seal` trace with HMAC-SHA256 digest.
 * **HAVSET/FRESEC RCS budget (`kaan_rcs_budget.h/.c`, `kaan_rcs_budget_bridge.py`, `kaan_rcs_budget_tab.py`):** X/Ku frontal `200`, S frontal `220`, other `250 milli`.
 * **Synthetic thresholds:** Risk `<= 0.019` (`19 milli`), confidence `>= 0.985` (`985 milli`); `0.113` (`113 milli`) is rejected (`+94 milli`).
-* **Portable demo (`kaan_v5_app.py` / `KAAN_FINMA_v5.exe`):** 4 tabs (`Sensor Fuzyon`, `IWB Kapisi`, `TULGAR HMD`, `HAVSET/FRESEC RCS`), SHA-256 prefix `614DD7DF992A`.
+* **Portable demo (`kaan_v5_app.py` / `KAAN_FINMA_v5.exe`):** 5 tabs (`Sensor Fuzyon`, `IWB Kapisi`, `TULGAR HMD`, `HAVSET/FRESEC RCS`, `RTOS Bus & FDR`), SHA-256 prefix `1BF95E054F95`.
 
