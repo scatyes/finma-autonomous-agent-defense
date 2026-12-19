@@ -81,6 +81,6 @@ jobs:
         run: |
           gcc -shared -O2 -Wall -Wextra -std=c11 -fPIC -I. -Ikaan_integration/rtos_core -o libkaan_rtos_mission_fdr.so kaan_core_skeleton.c kaan_rcs_budget.c kaan_fdr_ring.c kaan_hmac_seal.c kaan_integration/rtos_core/avionics_bus_decoder.c kaan_integration/rtos_core/kaan_rtos_unified.c kaan_integration/rtos_core/wingman_swarm_rtos.c kaan_integration/rtos_core/kaan_rtos_mission_loop.c kaan_integration/rtos_core/kaan_rtos_fdr_audit.c && gcc -shared -O2 -Wall -Wextra -std=c99 -fPIC -o kaan_core_ext.dll kaan_havset_fresec.c kaan_fdr_ring.c kaan_swarm_failover.c
           if ! command -v xvfb-run >/dev/null 2>&1; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+            sudo apt-get update -qq && sudo apt-get install -y -qq python3-tk xvfb
           fi
-          xvfb-run -a python -m unittest discover -p "test_*.py" -v
+          xvfb-run -a python -m unittest -v test_kaan_rtos_fdr_tab.py test_kaan_e2e_v5.py && xvfb-run -a python -m unittest discover -s . -t . -p "test_*.py" -v

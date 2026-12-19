@@ -12,21 +12,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Install GCC, Python3-Tk and Xvfb
         run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc python3 python3-tk xvfb
-
-      - name: Build Core Extension Shared Library
-        run: gcc -shared -O2 -Wall -Wextra -std=c99 -fPIC -o kaan_core_ext.dll kaan_havset_fresec.c kaan_fdr_ring.c kaan_swarm_failover.c
-
+      - name: Build Core Extension and RTOS Mission FDR Shared Libraries
+        run: |
+          gcc -shared -O2 -Wall -Wextra -std=c99 -fPIC -o kaan_core_ext.dll kaan_havset_fresec.c kaan_fdr_ring.c kaan_swarm_failover.c
+          gcc -shared -O2 -Wall -Wextra -Werror -std=c11 -fPIC -I. -Ikaan_integration/rtos_core -o libkaan_rtos_mission_fdr.so kaan_core_skeleton.c kaan_rcs_budget.c kaan_fdr_ring.c kaan_hmac_seal.c kaan_integration/rtos_core/avionics_bus_decoder.c kaan_integration/rtos_core/kaan_rtos_unified.c kaan_integration/rtos_core/wingman_swarm_rtos.c kaan_integration/rtos_core/kaan_rtos_mission_loop.c kaan_integration/rtos_core/kaan_rtos_fdr_audit.c
       - name: Compile and run Unified C Gate Tests (-Wall -Wextra -Werror)
         run: gcc -std=c11 -Wall -Wextra -Werror -I. -Ikaan_integration/rtos_core kaan_core_skeleton.c kaan_rcs_budget.c kaan_integration/rtos_core/kaan_rtos_unified.c kaan_integration/rtos_core/test_kaan_rtos_unified.c -o /tmp/test_kaan_rtos_unified && /tmp/test_kaan_rtos_unified
-
       - name: Compile and run Dual-Bus RTOS Mission Loop Tests (-Wall -Wextra -Werror)
         run: gcc -std=c11 -Wall -Wextra -Werror -I. -Ikaan_integration/rtos_core kaan_core_skeleton.c kaan_rcs_budget.c kaan_integration/rtos_core/avionics_bus_decoder.c kaan_integration/rtos_core/kaan_rtos_unified.c kaan_integration/rtos_core/wingman_swarm_rtos.c kaan_integration/rtos_core/kaan_rtos_mission_loop.c kaan_integration/rtos_core/test_kaan_rtos_mission_loop.c -o /tmp/test_kaan_rtos_mission_loop && /tmp/test_kaan_rtos_mission_loop
-
       - name: Compile and run FDR Cryptographic Blackbox Audit Tests (-Wall -Wextra -Werror)
         run: gcc -std=c11 -Wall -Wextra -Werror -I. -Ikaan_integration/rtos_core kaan_core_skeleton.c kaan_rcs_budget.c kaan_fdr_ring.c kaan_hmac_seal.c kaan_integration/rtos_core/avionics_bus_decoder.c kaan_integration/rtos_core/kaan_rtos_unified.c kaan_integration/rtos_core/wingman_swarm_rtos.c kaan_integration/rtos_core/kaan_rtos_mission_loop.c kaan_integration/rtos_core/kaan_rtos_fdr_audit.c kaan_integration/rtos_core/test_kaan_rtos_fdr_audit.c -o /tmp/test_kaan_rtos_fdr_audit && /tmp/test_kaan_rtos_fdr_audit
-
+      - name: Verify RTOS FDR Tab and Forensic Export Suite
+        run: xvfb-run -a python3 -m unittest -v test_kaan_rtos_fdr_tab.py test_kaan_e2e_v5.py
       - name: Run Full Python Unit Test Suite
-        run: xvfb-run -a python3 -m unittest discover -p "test_*.py" -v
+        run: xvfb-run -a python3 -m unittest discover -s . -t . -p "test_*.py" -v
